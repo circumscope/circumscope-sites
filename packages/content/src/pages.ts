@@ -56,12 +56,17 @@ export const inspirePages: Page[] = [
     slug: 'privacy',
     title: 'A clear view of what is happening.',
     intro:
-      'These initial websites use local assets and a local demonstration. There are no accounts, advertising trackers, or third-party analytics added by Circumscope.',
+      'Circumscope uses Google Analytics only if you allow it. The websites have no accounts or advertising trackers.',
     sections: [
       {
         id: 'demo',
         title: 'Your demo questions stay in your browser',
         html: '<p>Wonder matches questions to authored explanations locally. Your text is not sent to an AI service or stored by this application. Reloading clears the conversation. The observatory does not request your location or connect to cameras.</p><p>Event links include a sample event identifier in the URL. Avoid putting private information into URLs, because URLs may appear in browser history or hosting logs.</p>',
+      },
+      {
+        id: 'analytics',
+        title: 'Optional Google Analytics',
+        html: '<p>If you select Allow, Google Analytics uses cookies to recognize browsers. It collects page visits, engagement, and basic browser and device information. Google uses your IP address to estimate your location. Page addresses exclude query strings and fragments. Referrers include only the source website address. Analytics excludes demo conversations, search terms, form entries, and link clicks. We disable Google Signals and ad personalization.</p><p>Your browser saves your choice for each Circumscope website. To change it, select Analytics preferences in that website’s footer. Decline stops Analytics on that site and removes its Analytics cookies. See <a href="https://policies.google.com/technologies/partner-sites">how Google handles data from sites that use its services</a>.</p>',
       },
       {
         id: 'hosting',

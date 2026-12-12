@@ -5,6 +5,7 @@ import '@fontsource/inter/600.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import './global.css';
 import symbol from '../assets/circumscope-symbol.svg?url';
+import AnalyticsPreferences from './AnalyticsPreferences.astro';
 import { sites, type Site } from './sites';
 interface Props {
   title: string;
@@ -70,6 +71,10 @@ const isNotFound = /\/404(?:\.html|\/)?$/.test(Astro.url.pathname);
         </nav>
       </details>
     </header>
+    <AnalyticsPreferences
+      site={site}
+      pageLocation={isNotFound ? '' : canonical.href}
+    />
     <main id="main" tabindex="-1">
       <slot />
     </main>
@@ -89,14 +94,19 @@ const isNotFound = /\/404(?:\.html|\/)?$/.test(Astro.url.pathname);
           <a href={`https://${value.domain}/`}>{value.label}</a>
         ))}
       </nav>
-      <nav aria-label="Information">
-        <a href="https://github.com/circumscope/circumscope-sites">
-          Source on GitHub
-        </a>
-        <a href="https://circumscope.app/about-the-demo/">Demo provenance</a>
-        <a href="https://circumscope.com/accessibility/">Accessibility</a>
-        <a href="https://circumscope.com/privacy/">Privacy & licenses</a>
-      </nav>
+      <div>
+        <nav aria-label="Information">
+          <a href="https://github.com/circumscope/circumscope-sites">
+            Source on GitHub
+          </a>
+          <a href="https://circumscope.app/about-the-demo/">Demo provenance</a>
+          <a href="https://circumscope.com/accessibility/">Accessibility</a>
+          <a href="https://circumscope.com/privacy/">Privacy & licenses</a>
+        </nav>
+        <button class="analytics-settings" type="button" hidden>
+          Analytics preferences
+        </button>
+      </div>
       <p class="footer-note">
         An instrument for the curious.
         <br />
@@ -114,3 +124,16 @@ const isNotFound = /\/404(?:\.html|\/)?$/.test(Astro.url.pathname);
     </script>
   </body>
 </html>
+
+<style>
+  .analytics-settings {
+    margin-top: 0.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+  }
+  .analytics-settings:hover {
+    color: var(--discovery);
+  }
+</style>
