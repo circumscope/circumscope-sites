@@ -1,0 +1,191 @@
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+
+const observatory = 'http://127.0.0.1:4322';
+const measurementId = 'G-S3KV5MGBRX';
+const disabledFlag = `ga-disable-${measurementId}`;
+
+async function interceptAnalytics(
+  context: BrowserContext,
+  beforeTagLoad?: Promise<void>,
+) {
+  const requests: string[] = [];
+  await context.route(
+    (url) => url.hostname !== '127.0.0.1',
+    async (route) => {
+      const url = new URL(route.request().url());
+      requests.push(url.href);
+      if (
+        url.origin !== 'https://www.googletagmanager.com' ||
+        url.pathname !== '/gtag/js'
+      ) {
+        await route.abort();
+        return;
+      }
+      await beforeTagLoad;
+      await route.fulfill({
+        contentType: 'text/javascript',
+        body: 'window.mockGoogleTagLoaded = true;',
+      });
+    },
+  );
+  return requests;
+}
+
+function googleCommands(page: Page) {
+  return page.evaluate(() => {
+    const dataLayer: IArguments[] = Reflect.get(window, 'dataLayer') ?? [];
+    return dataLayer.map((command) => Array.from(command));
+  });
+}
+
+test('Analytics waits for consent and sends a sanitized page view', async ({
+  context,
+  page,
+}) => {
+  const requests = await interceptAnalytics(context);
+  await page.goto(
+    `${observatory}/?question=private+demo+text#private-fragment`,
+    {
+      referer: 'https://referrer.example/private-path?private-query',
+    },
+  );
+  const banner = page.getByRole('region', { name: 'Analytics preferences' });
+  await expect(banner).toBeVisible();
+  expect(await page.evaluate(() => document.referrer)).toBe(
+    'https://referrer.example/private-path?private-query',
+  );
+  expect(await googleCommands(page)).toEqual([]);
+  expect(requests).toEqual([]);
+
+  await banner.getByRole('button', { name: 'Allow', exact: true }).focus();
+  await page.keyboard.press('Enter');
+  await expect(banner).toBeHidden();
+  await expect(page.locator('main')).toBeFocused();
+  const pageData = {
+    page_location: 'https://circumscope.app/',
+    page_referrer: 'https://referrer.example',
+    page_title: await page.title(),
+  };
+  await expect
+    .poll(async () => (await googleCommands(page)).slice(2))
+    .toEqual([
+      [
+        'config',
+        measurementId,
+        {
+          ...pageData,
+          send_page_view: false,
+          allow_google_signals: false,
+          allow_ad_personalization_signals: false,
+          cookie_domain: 'none',
+        },
+      ],
+      ['event', 'page_view', { ...pageData, send_to: measurementId }],
+    ]);
+  expect(requests).toEqual([
+    `https://www.googletagmanager.com/gtag/js?id=${measurementId}`,
+  ]);
+
+  const alsoOpen = await context.newPage();
+  await alsoOpen.goto(observatory);
+  await expect(
+    alsoOpen.getByRole('region', { name: 'Analytics preferences' }),
+  ).toBeHidden();
+  await expect
+    .poll(async () => (await googleCommands(alsoOpen)).at(-1)?.slice(0, 2))
+    .toEqual(['event', 'page_view']);
+  await page.evaluate((id) => {
+    document.cookie = '_ga=test; Path=/';
+    document.cookie = `_ga_${id.slice(2)}=test; Path=/`;
+    document.cookie = 'unrelated=test; Path=/';
+  }, measurementId);
+
+  const settings = page.getByRole('button', { name: 'Analytics preferences' });
+  await settings.focus();
+  await page.keyboard.press('Enter');
+  await expect(banner.getByRole('heading')).toBeFocused();
+  await expect(banner.getByText('Analytics is on.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(banner).toBeHidden();
+  await expect(settings).toBeFocused();
+  await page.keyboard.press('Enter');
+  await banner.getByRole('button', { name: 'Decline', exact: true }).click();
+  await expect(settings).toBeFocused();
+  await expect
+    .poll(() =>
+      alsoOpen.evaluate((flag) => Reflect.get(window, flag), disabledFlag),
+    )
+    .toBe(true);
+  expect(
+    await page.evaluate((flag) => Reflect.get(window, flag), disabledFlag),
+  ).toBe(true);
+  expect(await page.evaluate(() => document.cookie)).toBe('unrelated=test');
+
+  const afterDecline = requests.length;
+  await page.reload();
+  await expect(banner).toBeHidden();
+  await settings.click();
+  await expect(banner.getByText('Analytics is off.')).toBeVisible();
+  expect(await googleCommands(page)).toEqual([]);
+  expect(requests).toHaveLength(afterDecline);
+
+  for (const port of [4321, 4323, 4324]) {
+    await page.goto(`http://127.0.0.1:${port}/`);
+    await expect(banner).toBeVisible();
+    await expect(settings).toBeVisible();
+    await banner.getByRole('button', { name: 'Decline', exact: true }).click();
+    await expect(banner).toBeHidden();
+    expect(await googleCommands(page)).toEqual([]);
+  }
+  expect(requests).toHaveLength(afterDecline);
+});
+
+test('revocation prevents a page view while the tag is loading', async ({
+  context,
+  page,
+}) => {
+  const pendingTag = Promise.withResolvers<void>();
+  const requests = await interceptAnalytics(context, pendingTag.promise);
+  await page.goto(observatory);
+
+  const banner = page.getByRole('region', { name: 'Analytics preferences' });
+  await banner.getByRole('button', { name: 'Allow', exact: true }).click();
+  try {
+    await expect.poll(() => requests.length).toBe(1);
+    await page.getByRole('button', { name: 'Analytics preferences' }).click();
+    await banner.getByRole('button', { name: 'Decline', exact: true }).click();
+  } finally {
+    pendingTag.resolve();
+  }
+  await expect
+    .poll(() => page.evaluate(() => Reflect.get(window, 'mockGoogleTagLoaded')))
+    .toBe(true);
+  expect(await googleCommands(page)).toEqual([
+    [
+      'consent',
+      'default',
+      {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      },
+    ],
+    ['js', expect.any(Date)],
+  ]);
+  expect(requests).toHaveLength(1);
+
+  await page.getByRole('button', { name: 'Analytics preferences' }).click();
+  await banner.getByRole('button', { name: 'Allow', exact: true }).click();
+  await expect
+    .poll(async () => (await googleCommands(page)).at(-1)?.slice(0, 2))
+    .toEqual(['event', 'page_view']);
+  expect(requests).toHaveLength(1);
+
+  await page.goto(`${observatory}/404.html?other-private-text`);
+  await expect(
+    page.getByRole('button', { name: 'Analytics preferences' }),
+  ).toBeVisible();
+  expect(await googleCommands(page)).toEqual([]);
+  expect(requests).toHaveLength(1);
+});
