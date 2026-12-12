@@ -77,14 +77,20 @@ function initializePreferences() {
       allow_ad_personalization_signals: false,
       cookie_domain: 'none',
     });
+    Reflect.set(analyticsWindow, disabledKey, false);
     gtag('event', 'page_view', { ...page, send_to: measurementId });
     pageViewSent = true;
   }
 
   function enableAnalytics() {
     if (!pageLocation) return;
-    Reflect.set(analyticsWindow, disabledKey, false);
+    if (pageViewSent) {
+      Reflect.set(analyticsWindow, disabledKey, false);
+      return;
+    }
     if (!script) {
+      // Keep collection disabled until the tag can send our sanitized page view.
+      Reflect.set(analyticsWindow, disabledKey, true);
       analyticsWindow.gtag = gtag;
       gtag('consent', 'default', {
         analytics_storage: 'granted',
@@ -98,8 +104,11 @@ function initializePreferences() {
       script.referrerPolicy = 'no-referrer';
       script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
       script.addEventListener('load', () => {
-        tagReady = true;
-        sendPageView();
+        // Let the tag finish its startup task while collection is disabled.
+        window.setTimeout(() => {
+          tagReady = true;
+          sendPageView();
+        }, 0);
       });
       document.head.append(script);
     }
