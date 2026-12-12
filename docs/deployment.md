@@ -13,6 +13,7 @@ GitHub Pages addresses, ownership TXT challenges, and intended HTTPS settings.
    workflow dispatch. It resolves a successful source release on `main`, verifies
    source ancestry, and builds only its selected app. GitHub may delay schedules;
    public repositories can have schedules disabled after 60 days without activity.
+   The long-term operating decision is tracked in [issue #2](https://github.com/circumscope/circumscope-sites/issues/2).
 3. Application-only changes affect that application. Shared-source changes affect
    all publishers. Each artifact includes `source-revision.txt` and license notices.
 4. A manually supplied `source_sha` must be a complete 40-character commit with a
@@ -45,6 +46,7 @@ The initial Pages settings are declared in `infra/domains.json`. Future changes 
 `pages-settings.yml` with an approved `PAGES_ADMIN_TOKEN` (Pages and Administration
 write on these four repositories). That secret is intentionally not provisioned by
 borrowing a developer's broader authentication. Normal deployments do not need it.
+This future prerequisite is tracked in [issue #1](https://github.com/circumscope/circumscope-sites/issues/1).
 
 ## DNS ordering and preservation
 
@@ -100,6 +102,46 @@ when serving under alternative domains. There is no GitHub runtime dependency.
 
 ## Launch status
 
-Implementation and local validation are complete except for final deployment review.
-Infrastructure rollout and live verification are in progress; this section is updated
-with observed results before the launch is declared complete.
+All four sites were deployed through GitHub Actions on December 12, 2026 UTC
+(December 11 in US Eastern time). Ownership is verified for all four domains.
+Certificates cover each apex and its www alias, and HTTPS enforcement is enabled.
+
+| Site                                    | Successful launch workflow                                                                         |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [Inspire](https://circumscope.com/)     | [Source release](https://github.com/circumscope/circumscope-sites/actions/runs/48927321731)        |
+| [Observe](https://circumscope.app/)     | [App publisher](https://github.com/circumscope/circumscope-app/actions/runs/48927322923)           |
+| [Participate](https://circumscope.org/) | [Community publisher](https://github.com/circumscope/circumscope-org/actions/runs/48927327455)     |
+| [Engineer](https://circumscope.dev/)    | [Documentation publisher](https://github.com/circumscope/circumscope-dev/actions/runs/48927332022) |
+
+DNS evidence: [ownership and activation](https://github.com/circumscope/circumscope-sites/actions/runs/48927063319),
+[web records](https://github.com/circumscope/circumscope-sites/actions/runs/48927321743),
+and [idempotent second application](https://github.com/circumscope/circumscope-sites/actions/runs/48927503827)
+(the final run reported changed=0). Public and authoritative A, AAAA, www CNAME, and
+ownership TXT records matched the committed configuration. No record deletions or
+replacement operations were performed.
+
+Local and CI checks passed: four type checks/builds, 3 model tests, 4 DNS preservation
+tests, 9 browser/accessibility tests, 730 internal links/assets, and zero npm audit
+advisories. All 21 content pages and four custom 404 pages were checked live over
+HTTPS. Live browser checks exercised event selection, playback, overlays, Wonder,
+documentation search, and the hardware contribution path. Desktop and 320-pixel
+mobile screenshots were reviewed for all four homepages.
+
+Initial HTTPS provisioning stalled after binding domains before web DNS propagation.
+After verifying DNS and HTTP routing, the approved one-time gh setup exception was
+used to remove and immediately restore each binding once, following GitHub’s
+documented certificate recovery. Ownership TXT records stayed intact. Certificates
+then issued successfully; no TLS verification was bypassed.
+
+The source release is independently versioned from each publisher. Launch artifacts
+record their exact source commit in source-revision.txt; the thin publishers initially
+pin automation to 10e937dd0f660bd3c70d9dd3cdc1c2d1f87898f1.
+
+The scheduled release selector was also exercised read-only against real release
+histories for all three publishers. It selected the latest verified source revision.
+The initial deployments were manual CI dispatches; timer execution is subject to
+GitHub scheduling delays.
+
+Final redirect verification passed for every domain: HTTP apex, HTTP www, and
+HTTPS www each returned 301 to the canonical HTTPS apex. Previously cached HTTP
+responses expired within their advertised 600-second lifetime.

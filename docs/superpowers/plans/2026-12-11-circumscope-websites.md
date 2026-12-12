@@ -37,7 +37,7 @@ Internal interfaces: Base layout accepts title/description/site; shared page dat
 - [x] Create workspace setup, original SVG assets, local fonts and approved licenses.
 - [x] Implement cinematic homepage, editorial pages, searchable documentation, error pages and shared navigation.
 - [x] Build all apps and validate actual browser output; inspect representative screenshots.
-- [ ] Commit source after checks pass.
+- [x] Commit source after checks pass.
 
 ## Task 2: Functional observatory
 
@@ -49,7 +49,7 @@ Internal interfaces: deterministic session entries drive selected event, playbac
 - [x] Implement the model and authored dataset, then run tests to green.
 - [x] Implement SVG sky projection, overlays, range controls, event list, Insight and Wonder.
 - [x] Verify browser interactions, keyboard operation, deep-link recovery, script-disabled fallback and axe.
-- [ ] Commit the working demo.
+- [x] Commit the working demo.
 
 ## Task 3: CI and infrastructure
 
@@ -59,14 +59,14 @@ Files: `.github/workflows/{checks,pages,dispatch,infrastructure}.yml`, `infra/`,
 - [x] Define independent calling workflows and source-change routing.
 - [x] Codify Pages, canonical domains, HTTPS and targeted DNS ownership; validate locally.
 - [x] Inspect actual available CI credential names and DNSimple access without values. Surface missing access to user; do not silently borrow personal infrastructure authority.
-- [ ] Publish code and workflows; execute available CI. Reproduce failures locally before fixes.
-- [ ] Verify each domain's DNS/HTTPS/content; track any unresolved deployment blocker as an issue.
+- [x] Publish code and workflows; execute available CI. Reproduce failures locally before fixes.
+- [x] Verify each domain's DNS/HTTPS/content; track any unresolved deployment blocker as an issue.
 
 ## Task 4: Final verification and review
 
 - [x] Run type checks, model/browser/accessibility/link checks and all four production builds.
 - [x] Fresh reviewer inspects the whole implementation; fix or file every finding.
-- [ ] Record deployment status, workflow URLs, known limits and recovery commands.
+- [x] Record deployment status, workflow URLs, known limits and recovery commands.
 
 ## Execution ledger
 
@@ -74,9 +74,16 @@ Files: `.github/workflows/{checks,pages,dispatch,infrastructure}.yml`, `infra/`,
 - Four repositories created successfully under explicit one-off gh exception.
 - Owner approved additional bootstrap exceptions: initial Pages enablement/domain/HTTPS settings, one-off DNSimple token delivery, and GitHub ownership-verification UI.
 - Owner approved full-account classic DNSimple token, DNS activation charges, and consumer-owned scheduled publishing.
-- Shared foundation and four applications implemented; initial local checks passed except a no-JavaScript test locator, now being verified against the actual paragraph.
-- DNS reconciler and CI workflows implemented; no DNS rollout has run yet.
+- Shared foundation and four applications implemented; the no-JavaScript fallback test was corrected and passed against the actual paragraph.
+- DNS reconciler and CI workflows implemented; activation, web cutover, and a no-op reconciliation succeeded through CI.
 
 - Final local validation: four type checks/builds, 3 model tests, 4 DNS preservation tests, 9 browser tests, 730 link/asset checks, zero npm audit advisories, Ansible syntax and actionlint passed.
 - Fresh review disposition: rollback completion race fixed and independently reproduced; satellite motion/unresolved flash implemented and regression tested; SVG targets verified at 44 CSS pixels on 320px viewport; footer target size and search JSON escaping fixed. No unaddressed reviewer findings.
 - One-time Pages enablement completed for all four repositories. CI rollout follows.
+
+- All four ownership challenges verified in GitHub; custom domains bound; certificates issued for apex and www; HTTPS enforcement enabled under the approved one-time exception.
+- All four launch deployment workflows succeeded. Live HTTPS checks cover 21 content pages and four custom 404s; live controls/search/navigation verified.
+- Remaining future Pages administration identity filed as https://github.com/circumscope/circumscope-sites/issues/1; normal publishing and DNS do not depend on it.
+
+- GitHub’s public-repository schedule inactivity limit is documented and tracked as a future operating decision in https://github.com/circumscope/circumscope-sites/issues/2.
+- Scheduled selection checked against real public release histories for all three publishers; each selected the latest successful source revision.
