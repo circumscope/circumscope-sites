@@ -1,0 +1,63 @@
+name: Dispatch verified website publishers
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Verify and release websites]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  select:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (vars.CIRCUMSCOPE_DISPATCH_ENABLED == 'true' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      targets: ${{ steps.select.outputs.targets }}
+      release_run_id: ${{ steps.select.outputs.release_run_id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find affected publishers for the verified source
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: node scripts/select-publishers.mjs
+  dispatch:
+    needs: select
+    if: needs.select.outputs.targets != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.select.outputs.targets) }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Connect to the broker network
+        if: vars.CIRCUMSCOPE_TAILSCALE_CLIENT_ID != ''
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
+        with:
+          oauth-client-id: ${{ vars.CIRCUMSCOPE_TAILSCALE_CLIENT_ID }}
+          audience: ${{ vars.CIRCUMSCOPE_TAILSCALE_AUDIENCE }}
+          tags: tag:circumscope-ci
+      - name: Dispatch with a repository-scoped token
+        env:
+          OPENBAO_ADDR: ${{ vars.CIRCUMSCOPE_BROKER_URL }}
+          PUBLISHER_REPO: ${{ matrix.repo }}
+          RELEASE_RUN_ID: ${{ needs.select.outputs.release_run_id }}
+        run: node scripts/run-brokered.mjs dispatch

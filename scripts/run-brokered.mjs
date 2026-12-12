@@ -1,0 +1,116 @@
+import { githubApi } from './github-api.mjs';
+import { dispatchPublisher } from './publisher-dispatch.mjs';
+import { reconcilePages } from './reconcile-pages.mjs';
+
+const {
+  OPENBAO_ADDR,
+  PUBLISHER_REPO: repo,
+  RELEASE_RUN_ID,
+  ACTIONS_ID_TOKEN_REQUEST_URL,
+  ACTIONS_ID_TOKEN_REQUEST_TOKEN,
+} = process.env;
+const task = process.argv[2];
+const repositories = [
+  'circumscope-sites',
+  'circumscope-app',
+  'circumscope-org',
+  'circumscope-dev',
+];
+if (
+  !['pages', 'dispatch'].includes(task) ||
+  !repositories.includes(repo) ||
+  (task === 'dispatch' && repo === 'circumscope-sites')
+) {
+  throw new Error('Invalid Circumscope broker request.');
+}
+if (
+  !OPENBAO_ADDR ||
+  !ACTIONS_ID_TOKEN_REQUEST_URL ||
+  !ACTIONS_ID_TOKEN_REQUEST_TOKEN
+) {
+  throw new Error(
+    'The credential broker address or GitHub OIDC identity is missing.',
+  );
+}
+const broker = new URL(OPENBAO_ADDR);
+if (
+  broker.protocol !== 'https:' ||
+  broker.username ||
+  broker.password ||
+  broker.pathname !== '/' ||
+  broker.search ||
+  broker.hash
+) {
+  throw new Error('Expected a broker HTTPS origin.');
+}
+
+async function request(url, label, options = {}) {
+  let response;
+  try {
+    response = await fetch(url, {
+      ...options,
+      redirect: 'error',
+      signal: AbortSignal.timeout(15_000),
+    });
+  } catch {
+    throw new Error(`${label} is unreachable.`);
+  }
+  if (!response.ok)
+    throw new Error(`${label} returned HTTP ${response.status}.`);
+  return response.status === 204 ? undefined : response.json();
+}
+
+const role = `circumscope-${task}-${repo}`;
+const oidc = new URL(ACTIONS_ID_TOKEN_REQUEST_URL);
+oidc.searchParams.set('audience', 'circumscope-openbao');
+const { value: jwt } = await request(oidc, 'GitHub OIDC', {
+  headers: { Authorization: `Bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}` },
+});
+if (!jwt) throw new Error('GitHub OIDC did not return an identity token.');
+
+const { auth } = await request(
+  new URL('/v1/auth/github-actions/login', broker),
+  'OpenBao login',
+  {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role, jwt }),
+  },
+);
+if (!auth?.client_token)
+  throw new Error('OpenBao did not return a session token.');
+const headers = { 'X-Vault-Token': auth.client_token };
+try {
+  const { data } = await request(
+    new URL(`/v1/github-circumscope/token/${role}`, broker),
+    'OpenBao token broker',
+    { headers },
+  );
+  if (!data?.token)
+    throw new Error('The broker did not return an installation token.');
+  const api = githubApi(data.token);
+  if (task === 'dispatch') {
+    const result = await dispatchPublisher(api, repo, RELEASE_RUN_ID);
+    if (result.paused)
+      console.log(`${repo}: publisher is paused by an operator.`);
+    else
+      console.log(
+        `${repo}: dispatched publisher run ${result.runId ?? '(ID unavailable)'}.`,
+      );
+  } else {
+    const result = await reconcilePages(api, repo);
+    console.log(
+      `${result.domain}: ${result.changed ? 'applied declared Pages settings' : 'no Pages settings changes'}.`,
+    );
+  }
+} finally {
+  await request(
+    new URL('/v1/auth/token/revoke-self', broker),
+    'OpenBao session revocation',
+    { method: 'POST', headers },
+  ).catch(() =>
+    console.warn(
+      'OpenBao session revocation failed. Its configured lease TTL still applies.',
+    ),
+  );
+}

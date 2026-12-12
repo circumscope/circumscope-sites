@@ -8,6 +8,9 @@ on:
       source_sha:
         type: string
         default: ''
+      release_run_id:
+        type: string
+        default: ''
       automation_sha:
         type: string
         required: true
@@ -40,4 +43,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SITE: ${{ inputs.site }}
           REQUESTED_SHA: ${{ inputs.source_sha }}
+          RELEASE_RUN_ID: ${{ inputs.release_run_id }}
         run: node scripts/resolve-source.mjs

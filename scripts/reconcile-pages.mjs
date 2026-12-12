@@ -1,36 +1,71 @@
 import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { githubApi } from './github-api.mjs';
 const config = JSON.parse(
   readFileSync(new URL('../infra/domains.json', import.meta.url)),
 );
-const gh = (args) => execFileSync('gh', args, { encoding: 'utf8' });
-for (const { domain, repo } of config.domains) {
+export async function reconcilePages(api, repo) {
+  const site = config.domains.find((site) => site.repo === repo);
+  if (!site) throw new Error('Repository is not a Circumscope Pages site.');
+  const { domain } = site;
   const endpoint = `repos/circumscope/${repo}/pages`;
-  const current = JSON.parse(gh(['api', endpoint]));
+  const current = await api(endpoint);
   if (current.cname && current.cname !== domain)
     throw new Error(`${repo} has an unexpected custom domain; preserved.`);
+  if (config.pages.https_enforced !== true)
+    throw new Error('The Pages declaration must enforce HTTPS.');
+
+  let settings = current;
+  let changed = false;
   if (
     current.cname !== domain ||
     current.build_type !== config.pages.build_type
   ) {
-    gh([
-      'api',
-      '--method',
-      'PUT',
-      endpoint,
-      '-f',
-      `cname=${domain}`,
-      '-f',
-      `build_type=${config.pages.build_type}`,
-    ]);
+    await api(endpoint, {
+      method: 'PUT',
+      body: { cname: domain, build_type: config.pages.build_type },
+    });
+    settings = await api(endpoint);
+    changed = true;
   }
-  const updated = JSON.parse(gh(['api', endpoint]));
-  if (!updated.https_enforced) {
-    if (updated.https_certificate?.state !== 'approved')
+  if (
+    settings.cname !== domain ||
+    settings.protected_domain_state !== 'verified'
+  ) {
+    throw new Error(
+      `${domain}: verify the custom domain before enforcing HTTPS.`,
+    );
+  }
+  if (!settings.https_enforced) {
+    if (settings.https_certificate?.state !== 'approved')
       throw new Error(
         `${domain}: wait for its Pages certificate before enforcing HTTPS.`,
       );
-    gh(['api', '--method', 'PUT', endpoint, '-F', 'https_enforced=true']);
+    await api(endpoint, { method: 'PUT', body: { https_enforced: true } });
+    settings = await api(endpoint);
+    changed = true;
   }
-  console.log(`${domain}: Pages domain and HTTPS settings reconciled.`);
+  if (
+    settings.cname !== domain ||
+    settings.build_type !== config.pages.build_type ||
+    !settings.https_enforced
+  ) {
+    throw new Error(`${domain}: Pages did not return the declared settings.`);
+  }
+  return { domain, changed };
+}
+
+if (
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === import.meta.url
+) {
+  if (!process.env.GH_TOKEN)
+    throw new Error('Missing Pages settings installation token.');
+  const { domain, changed } = await reconcilePages(
+    githubApi(process.env.GH_TOKEN),
+    process.env.PUBLISHER_REPO,
+  );
+  console.log(
+    `${domain}: ${changed ? 'applied declared Pages settings' : 'no Pages settings changes'}.`,
+  );
 }

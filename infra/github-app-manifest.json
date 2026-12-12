@@ -1,0 +1,12 @@
+{
+  "name": "Circumscope Pages CI",
+  "url": "https://github.com/circumscope/circumscope-sites",
+  "public": false,
+  "hook_attributes": { "active": false },
+  "default_permissions": {
+    "actions": "write",
+    "administration": "write",
+    "pages": "write"
+  },
+  "default_events": []
+}
