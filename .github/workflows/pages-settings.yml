@@ -24,14 +24,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Connect to the broker network
-        if: vars.CIRCUMSCOPE_TAILSCALE_CLIENT_ID != ''
-        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
-        with:
-          oauth-client-id: ${{ vars.CIRCUMSCOPE_TAILSCALE_CLIENT_ID }}
-          audience: ${{ vars.CIRCUMSCOPE_TAILSCALE_AUDIENCE }}
-          tags: tag:circumscope-ci
+        uses: ./.github/actions/broker-network
       - name: Reconcile declared settings with a repository-scoped token
         env:
-          OPENBAO_ADDR: ${{ vars.CIRCUMSCOPE_BROKER_URL }}
           PUBLISHER_REPO: ${{ matrix.repo }}
         run: node scripts/run-brokered.mjs pages

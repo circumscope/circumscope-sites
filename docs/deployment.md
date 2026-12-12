@@ -76,11 +76,13 @@ repository ID, `refs/heads/main`, the exact workflow reference, and the audience
 `circumscope-openbao`. Use a service token with a TTL of five minutes. Revoke its
 leases when the job ends. Confirm that each role cannot read paths for other roles.
 
-CI reads the broker origin from `CIRCUMSCOPE_BROKER_URL`. For a private Tailscale
-route, configure `CIRCUMSCOPE_TAILSCALE_CLIENT_ID` and `CIRCUMSCOPE_TAILSCALE_AUDIENCE`
-through the owning infrastructure CI. Permit the `tag:circumscope-ci` identity to
-connect only to the broker HTTPS endpoint. A broker connection and the seven token
-roles are prerequisites for live verification. See [issue #1](https://github.com/circumscope/circumscope-sites/issues/1).
+The enrollment CI reports a non-secret Tailscale client ID and audience. Record
+both values in the reviewed `.github/actions/broker-network/action.yml` action.
+The runner uses them to join Tailscale with GitHub OIDC. It then uses the
+`openbao` MagicDNS name on the connected tailnet for HTTPS. The tailnet policy
+permits `tag:circumscope-ci` to connect only to the broker HTTPS endpoint. A
+broker connection and the seven token roles are prerequisites for live verification.
+See [issue #1](https://github.com/circumscope/circumscope-sites/issues/1).
 
 ## DNS ordering and preservation
 

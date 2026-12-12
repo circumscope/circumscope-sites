@@ -1,9 +1,10 @@
+import { execFileSync } from 'node:child_process';
+import { brokerOrigin } from './broker-origin.mjs';
 import { githubApi, requireInstallationRepository } from './github-api.mjs';
 import { dispatchPublisher } from './publisher-dispatch.mjs';
 import { reconcilePages } from './reconcile-pages.mjs';
 
 const {
-  OPENBAO_ADDR,
   PUBLISHER_REPO: repo,
   RELEASE_RUN_ID,
   ACTIONS_ID_TOKEN_REQUEST_URL,
@@ -23,26 +24,22 @@ if (
 ) {
   throw new Error('Invalid Circumscope broker request.');
 }
-if (
-  !OPENBAO_ADDR ||
-  !ACTIONS_ID_TOKEN_REQUEST_URL ||
-  !ACTIONS_ID_TOKEN_REQUEST_TOKEN
-) {
-  throw new Error(
-    'The credential broker address or GitHub OIDC identity is missing.',
+if (!ACTIONS_ID_TOKEN_REQUEST_URL || !ACTIONS_ID_TOKEN_REQUEST_TOKEN) {
+  throw new Error('The GitHub OIDC identity is missing.');
+}
+let tailscaleStatus;
+try {
+  tailscaleStatus = JSON.parse(
+    execFileSync('tailscale', ['status', '--json', '--peers=false'], {
+      encoding: 'utf8',
+      timeout: 5_000,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    }),
   );
+} catch {
+  throw new Error('Tailscale status is unavailable.');
 }
-const broker = new URL(OPENBAO_ADDR);
-if (
-  broker.protocol !== 'https:' ||
-  broker.username ||
-  broker.password ||
-  broker.pathname !== '/' ||
-  broker.search ||
-  broker.hash
-) {
-  throw new Error('Expected a broker HTTPS origin.');
-}
+const broker = brokerOrigin(tailscaleStatus);
 
 async function request(url, label, options = {}, expectedStatus) {
   let response;

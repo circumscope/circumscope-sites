@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
+import { brokerOrigin } from '../scripts/broker-origin.mjs';
 import { dispatchPublisher } from '../scripts/publisher-dispatch.mjs';
 import { requireInstallationRepository } from '../scripts/github-api.mjs';
 import { reconcilePages } from '../scripts/reconcile-pages.mjs';
@@ -18,6 +19,32 @@ const exampleRelease = {
   conclusion: 'success',
   updated_at: '2026-12-11T21:00:00Z',
 };
+
+test('derive the broker HTTPS origin from a runner with only the Circumscope tag', () => {
+  const status = {
+    BackendState: 'Running',
+    CurrentTailnet: { MagicDNSEnabled: true, MagicDNSSuffix: 'example.ts.net' },
+    Self: { Tags: ['tag:circumscope-ci'] },
+  };
+  assert.equal(brokerOrigin(status).origin, 'https://openbao.example.ts.net');
+  for (const invalid of [
+    { ...status, BackendState: 'Stopped' },
+    { ...status, Self: { Tags: ['tag:circumscope-ci', 'tag:other'] } },
+    {
+      ...status,
+      CurrentTailnet: { ...status.CurrentTailnet, MagicDNSEnabled: false },
+    },
+    {
+      ...status,
+      CurrentTailnet: {
+        ...status.CurrentTailnet,
+        MagicDNSSuffix: 'example.ts.net/other',
+      },
+    },
+  ]) {
+    assert.throws(() => brokerOrigin(invalid), /MagicDNS enabled/);
+  }
+});
 
 test('reject a brokered installation token that covers sibling repositories', async () => {
   const expected = { full_name: 'circumscope/circumscope-app' };
