@@ -1,4 +1,4 @@
-import { githubApi } from './github-api.mjs';
+import { githubApi, requireInstallationRepository } from './github-api.mjs';
 import { dispatchPublisher } from './publisher-dispatch.mjs';
 import { reconcilePages } from './reconcile-pages.mjs';
 
@@ -89,6 +89,7 @@ try {
   if (!data?.token)
     throw new Error('The broker did not return an installation token.');
   const api = githubApi(data.token);
+  await requireInstallationRepository(api, repo);
   if (task === 'dispatch') {
     const result = await dispatchPublisher(api, repo, RELEASE_RUN_ID);
     if (result.paused)

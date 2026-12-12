@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { dispatchPublisher } from '../scripts/publisher-dispatch.mjs';
+import { requireInstallationRepository } from '../scripts/github-api.mjs';
 import { reconcilePages } from '../scripts/reconcile-pages.mjs';
 import {
   holdsManualRollout,
@@ -17,6 +18,27 @@ const exampleRelease = {
   conclusion: 'success',
   updated_at: '2026-12-11T21:00:00Z',
 };
+
+test('reject a brokered installation token that covers sibling repositories', async () => {
+  const expected = { full_name: 'circumscope/circumscope-app' };
+  await requireInstallationRepository(
+    async () => ({ total_count: 1, repositories: [expected] }),
+    'circumscope-app',
+  );
+  await assert.rejects(
+    requireInstallationRepository(
+      async () => ({
+        total_count: 2,
+        repositories: [
+          expected,
+          { full_name: 'circumscope/circumscope-sites' },
+        ],
+      }),
+      'circumscope-app',
+    ),
+    /single-repository scope/,
+  );
+});
 
 test('use CI to enable an inactivity-disabled publisher before dispatch', async () => {
   const calls = [];
