@@ -1,0 +1,28 @@
+name: Reconcile website DNS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['infra/**', '.github/workflows/dns.yml', 'tests/test_dns.py']
+permissions:
+  contents: read
+concurrency:
+  group: circumscope-dns
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@ee84421186f31b8f46adca75ee262c41131dfcbd
+        with:
+          version: '0.13.14'
+      - run: uv run --with ansible-core==2.20.1 python -m unittest discover -s tests -p 'test_dns.py'
+      - run: uv run --with ansible-core==2.20.1 ansible-playbook -i localhost, infra/dns.yml --syntax-check
+      - name: Reconcile approved records and activation
+        env:
+          DNSIMPLE_TOKEN: ${{ secrets.DNSIMPLE_TOKEN }}
+        run: uv run --with ansible-core==2.20.1 ansible-playbook -i localhost, infra/dns.yml

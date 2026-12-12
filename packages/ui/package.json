@@ -1,0 +1,14 @@
+{
+  "name": "@circumscope/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@circumscope/content": "0.1.0"
+  }
+}

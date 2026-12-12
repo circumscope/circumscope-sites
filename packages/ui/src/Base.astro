@@ -1,0 +1,116 @@
+---
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import './global.css';
+import symbol from '../assets/circumscope-symbol.svg?url';
+import { sites, type Site } from './sites';
+interface Props {
+  title: string;
+  description: string;
+  site: Site;
+  wide?: boolean;
+}
+const { title, description, site, wide = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, `https://${sites[site].domain}`);
+const isNotFound = /\/404(?:\.html|\/)?$/.test(Astro.url.pathname);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#091522" />
+    <title>{title} · Circumscope</title>
+    <meta name="description" content={description} />
+    {!isNotFound && <link rel="canonical" href={canonical} />}
+    {isNotFound && <meta name="robots" content="noindex" />}
+    <link rel="icon" href={symbol} type="image/svg+xml" />
+    <meta property="og:title" content={`${title} · Circumscope`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {!isNotFound && <meta property="og:url" content={canonical} />}
+  </head>
+  <body class:list={[site, { wide }]}>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="site-header">
+      <a
+        class="wordmark"
+        href="https://circumscope.com/"
+        aria-label="Circumscope home"
+      >
+        <img src={symbol} alt="" width="56" height="37" />
+        <span>circumscope</span>
+      </a>
+      <nav aria-label="Circumscope websites" class="desktop-nav">
+        {Object.entries(sites).map(([key, value]) => (
+          <a
+            href={`https://${value.domain}/`}
+            aria-current={key === site ? 'page' : undefined}
+          >
+            {value.label}
+          </a>
+        ))}
+      </nav>
+      <details class="mobile-menu">
+        <summary>Menu</summary>
+        <nav aria-label="Circumscope websites on mobile">
+          {Object.entries(sites).map(([key, value]) => (
+            <a
+              href={`https://${value.domain}/`}
+              aria-current={key === site ? 'page' : undefined}
+            >
+              {value.label}
+            </a>
+          ))}
+        </nav>
+      </details>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div>
+        <a class="footer-brand" href="https://circumscope.com/">
+          circumscope
+        </a>
+        <p>
+          Observe everything.
+          <br />
+          Wonder about anything.
+        </p>
+      </div>
+      <nav aria-label="Explore Circumscope">
+        {Object.values(sites).map((value) => (
+          <a href={`https://${value.domain}/`}>{value.label}</a>
+        ))}
+      </nav>
+      <nav aria-label="Information">
+        <a href="https://github.com/circumscope/circumscope-sites">
+          Source on GitHub
+        </a>
+        <a href="https://circumscope.app/about-the-demo/">Demo provenance</a>
+        <a href="https://circumscope.com/accessibility/">Accessibility</a>
+        <a href="https://circumscope.com/privacy/">Privacy & licenses</a>
+      </nav>
+      <p class="footer-note">
+        An instrument for the curious.
+        <br />
+        Built in the open. Grounded in evidence.
+      </p>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+      menu?.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

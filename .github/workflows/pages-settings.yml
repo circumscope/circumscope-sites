@@ -1,0 +1,22 @@
+name: Reconcile Pages settings
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: circumscope-pages-settings
+  cancel-in-progress: false
+jobs:
+  settings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Reconcile declared domains and HTTPS
+        env:
+          GH_TOKEN: ${{ secrets.PAGES_ADMIN_TOKEN }}
+        run: |
+          test -n "$GH_TOKEN" || { echo 'Future reconciliation requires an approved Pages + Administration CI identity. Initial setup used the explicitly approved one-time gh exception.'; exit 1; }
+          node scripts/reconcile-pages.mjs

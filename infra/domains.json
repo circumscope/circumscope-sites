@@ -1,0 +1,44 @@
+{
+  "account": 180391,
+  "active": true,
+  "web_dns_enabled": false,
+  "domains": [
+    {
+      "domain": "circumscope.com",
+      "repo": "circumscope-sites",
+      "site": "inspire",
+      "challenge": "4afd910c593be824fac6c48a4f8062"
+    },
+    {
+      "domain": "circumscope.app",
+      "repo": "circumscope-app",
+      "site": "observe",
+      "challenge": "b6018bc7d324cb38b5accd84e53a1e"
+    },
+    {
+      "domain": "circumscope.org",
+      "repo": "circumscope-org",
+      "site": "participate",
+      "challenge": "26aa16499a659d968e6e50a846a56d"
+    },
+    {
+      "domain": "circumscope.dev",
+      "repo": "circumscope-dev",
+      "site": "engineer",
+      "challenge": "055520e668d2f06329c0b42e51c2e9"
+    }
+  ],
+  "pages": { "build_type": "workflow", "https_enforced": true },
+  "ipv4": [
+    "185.199.108.153",
+    "185.199.109.153",
+    "185.199.110.153",
+    "185.199.111.153"
+  ],
+  "ipv6": [
+    "2606:50c0:8000::153",
+    "2606:50c0:8001::153",
+    "2606:50c0:8002::153",
+    "2606:50c0:8003::153"
+  ]
+}

@@ -1,0 +1,16 @@
+---
+import Base from '@circumscope/ui/Base.astro';
+import Article from '@circumscope/ui/Article.astro';
+import { communityPages } from '@circumscope/content/pages';
+export function getStaticPaths() {
+  return communityPages.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+const { page } = Astro.props;
+---
+
+<Base site="participate" title={page.title} description={page.intro}>
+  <Article page={page} />
+</Base>

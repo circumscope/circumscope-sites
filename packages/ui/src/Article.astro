@@ -1,0 +1,26 @@
+---
+import type { Page } from '@circumscope/content/pages';
+const { page } = Astro.props as { page: Page };
+---
+
+<header class="page-heading">
+  <p class="section-label">A closer look</p>
+  <h1>{page.title}</h1>
+  <p class="lede">{page.intro}</p>
+</header>
+<div class="article-wrap">
+  <article class="prose">
+    {page.sections.map((section) => (
+      <section aria-labelledby={section.id}>
+        <h2 id={section.id}>{section.title}</h2>
+        <div set:html={section.html} />
+      </section>
+    ))}
+  </article>
+  <nav class="toc" aria-label="On this page">
+    <strong>On this page</strong>
+    {page.sections.map((section) => (
+      <a href={`#${section.id}`}>{section.title}</a>
+    ))}
+  </nav>
+</div>

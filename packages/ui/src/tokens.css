@@ -1,0 +1,11 @@
+:root {
+  --midnight: #091522;
+  --starlight: #dbe8eb;
+  --discovery: #68d5bf;
+  --twilight: #456580;
+  --muted: #a8bdcb;
+  --surface: #102231;
+  --line: #233b4d;
+  --line-strong: #506e82;
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+}

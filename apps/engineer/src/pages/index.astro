@@ -1,0 +1,101 @@
+---
+import DocsLayout from '@circumscope/ui/DocsLayout.astro';
+---
+
+<DocsLayout
+  title="Build understanding."
+  description="The engineering behind a personal observatory. Clear boundaries, reproducible observations, and room for the next good question."
+>
+  <p class="notice">
+    Initial website release. The observatory uses simulated data; production
+    camera and analysis APIs are not part of this release.
+  </p>
+  <div class="architecture-strip" aria-label="Observation workflow">
+    <span>
+      Observe<small>Capture the evidence</small>
+    </span>
+    <span aria-hidden="true">→</span>
+    <span>
+      Remember<small>Preserve the context</small>
+    </span>
+    <span aria-hidden="true">→</span>
+    <span>
+      Understand<small>Explain the uncertainty</small>
+    </span>
+  </div>
+  <div class="doc-grid">
+    <a class="doc-card" href="/getting-started/">
+      <h3>Get a site running</h3>
+      <p>Install the workspace, start a local server, and run the checks.</p>
+    </a>
+    <a class="doc-card" href="/architecture/">
+      <h3>Understand the system</h3>
+      <p>Four applications. Shared design. Independent responsibilities.</p>
+    </a>
+    <a class="doc-card" href="/science/">
+      <h3>Follow the science</h3>
+      <p>
+        Projection, coordinate conventions, and the limits of an illustration.
+      </p>
+    </a>
+    <a class="doc-card" href="/interfaces/">
+      <h3>Explore the interfaces</h3>
+      <p>What exists today, how event links work, and what remains internal.</p>
+    </a>
+    <a class="doc-card" href="/deployment/">
+      <h3>Build and deploy</h3>
+      <p>
+        Reproducible static output, GitHub Pages, and eventual self-hosting.
+      </p>
+    </a>
+    <a class="doc-card" href="/decisions/">
+      <h3>Read the decisions</h3>
+      <p>The alternatives and consequences behind the architecture.</p>
+    </a>
+  </div>
+  <article class="prose">
+    <h2>Make the unknown answerable.</h2>
+    <p>
+      The interesting work begins where an observation meets a question. Good
+      engineering keeps the evidence intact, names its assumptions, and lets
+      each component own its responsibilities.
+    </p>
+    <p>
+      Start small. Build something reproducible. Leave the next contributor a
+      clearer view.
+    </p>
+  </article>
+</DocsLayout>
+<style>
+  .architecture-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 2rem 0 3rem;
+    font-size: 0.95rem;
+  }
+  .architecture-strip small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.7rem;
+    margin-top: 0.5rem;
+  }
+  .architecture-strip > span[aria-hidden] {
+    color: var(--discovery);
+  }
+  @media (max-width: 600px) {
+    .architecture-strip {
+      flex-direction: column;
+      align-items: start;
+      gap: 0.8rem;
+    }
+    .architecture-strip > span[aria-hidden] {
+      transform: rotate(90deg);
+      margin-left: 2rem;
+    }
+    .architecture-strip small {
+      margin-top: 0;
+    }
+  }
+</style>

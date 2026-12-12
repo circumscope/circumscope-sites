@@ -1,0 +1,31 @@
+---
+import DocsLayout from '@circumscope/ui/DocsLayout.astro';
+import { developerPages } from '@circumscope/content/pages';
+export function getStaticPaths() {
+  return developerPages.map((page) => ({
+    params: { slug: page.slug },
+    props: { page },
+  }));
+}
+const { page } = Astro.props;
+---
+
+<DocsLayout title={page.title} description={page.intro}>
+  <nav
+    class="toc"
+    aria-label="On this page"
+    style="position:static;margin:2rem 0"
+  >
+    {page.sections.map((s) => (
+      <a href={`#${s.id}`}>{s.title}</a>
+    ))}
+  </nav>
+  <article class="prose">
+    {page.sections.map((s) => (
+      <section>
+        <h2 id={s.id}>{s.title}</h2>
+        <div set:html={s.html} />
+      </section>
+    ))}
+  </article>
+</DocsLayout>

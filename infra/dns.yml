@@ -1,0 +1,26 @@
+- name: Reconcile only Circumscope website DNS
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    desired: "{{ lookup('file', playbook_dir + '/domains.json') | from_json }}"
+  tasks:
+    - name: Require the approved repository secret
+      ansible.builtin.assert:
+        that: lookup('env', 'DNSIMPLE_TOKEN') | length > 0
+        quiet: true
+        fail_msg: DNSIMPLE_TOKEN must be supplied by GitHub Actions.
+      no_log: true
+    - name: Preserve existing records and add declared website records
+      dnsimple_website:
+        token: "{{ lookup('env', 'DNSIMPLE_TOKEN') }}"
+        account: "{{ desired.account }}"
+        domain: "{{ item.domain }}"
+        active: "{{ desired.active }}"
+        challenge: "{{ item.challenge }}"
+        web_enabled: "{{ desired.web_dns_enabled }}"
+        ipv4: "{{ desired.ipv4 }}"
+        ipv6: "{{ desired.ipv6 }}"
+      loop: "{{ desired.domains }}"
+      loop_control:
+        label: "{{ item.domain }}"

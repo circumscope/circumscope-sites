@@ -1,0 +1,221 @@
+---
+import { events, project } from '@circumscope/demo/session';
+let seed = 537;
+const random = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const stars = Array.from({ length: 240 }, () => {
+  const a = random() * 360;
+  const h = 90 - Math.sqrt(random()) * 90;
+  return {
+    ...project(a, h),
+    r: random() * 1.1 + 0.35,
+    opacity: random() * 0.65 + 0.3,
+  };
+});
+---
+
+<svg
+  id="sky"
+  viewBox="0 0 600 600"
+  role="group"
+  aria-labelledby="sky-title sky-description"
+>
+  <title id="sky-title">Simulated all-sky observatory</title>
+  <desc id="sky-description">
+    A circular schematic sky. North is up and east is right. Select an event
+    marker or use the event list below. All data is illustrative.
+  </desc>
+  <defs>
+    <radialGradient id="sky-fill">
+      <stop stop-color="#193549" />
+      <stop offset=".8" stop-color="#0c1c2c" />
+      <stop offset="1" stop-color="#07121d" />
+    </radialGradient>
+    <clipPath id="sky-clip">
+      <circle cx="300" cy="300" r="250" />
+    </clipPath>
+    <linearGradient id="meteor-trail">
+      <stop stop-color="#68D5BF" stop-opacity="0" />
+      <stop offset="1" stop-color="#DBE8EB" />
+    </linearGradient>
+  </defs>
+  <circle cx="300" cy="300" r="250" fill="url(#sky-fill)" stroke="#456580" />
+  <g clip-path="url(#sky-clip)">
+    <g id="star-field">
+      {stars.map((s) => (
+        <circle cx={s.x} cy={s.y} r={s.r} fill="#DBE8EB" opacity={s.opacity} />
+      ))}
+    </g>
+    <g
+      id="layer-grid"
+      display="none"
+      stroke="#456580"
+      stroke-width=".6"
+      fill="none"
+    >
+      <circle cx="300" cy="300" r="83.33" />
+      <circle cx="300" cy="300" r="166.66" />
+      {[0, 30, 60, 90, 120, 150].map((a) => (
+        <path d="M300 50V550" transform={`rotate(${a} 300 300)`} />
+      ))}
+    </g>
+    <g
+      id="layer-constellations"
+      display="none"
+      fill="none"
+      stroke="#91a8b9"
+      stroke-width=".9"
+      opacity=".75"
+    >
+      <path d="M188 131L246 168L231 223L175 228L188 131M246 168L312 184L361 153M351 355L397 337L425 382L390 420L351 355" />
+    </g>
+    <g
+      id="layer-tracks"
+      fill="none"
+      stroke="#68D5BF"
+      stroke-width="1"
+      opacity=".7"
+    >
+      {events
+        .filter((e) => e.id !== 'cloud')
+        .map((e) => {
+          const p = project(e.azimuth, e.altitude);
+          return (
+            <path
+              d={`M${p.x - 48} ${p.y + 28}Q${p.x} ${p.y - 8} ${p.x + 48} ${p.y - 34}`}
+              stroke-dasharray={
+                e.id === 'satellite'
+                  ? '4 5'
+                  : e.id === 'unknown'
+                    ? '1 5'
+                    : undefined
+              }
+            />
+          );
+        })}
+    </g>
+    <g id="cloud-patch" opacity=".12">
+      <ellipse cx="390" cy="395" rx="120" ry="44" fill="#a8bdcb" />
+      <ellipse cx="330" cy="409" rx="75" ry="28" fill="#a8bdcb" />
+    </g>
+    <path
+      id="moving-trail"
+      d="M336 244L385 216"
+      stroke="url(#meteor-trail)"
+      stroke-width="2"
+    />
+    <circle
+      id="satellite-point"
+      cx="300"
+      cy="300"
+      r="3.5"
+      fill="#DBE8EB"
+      opacity="0"
+    />
+    <circle
+      id="unresolved-flash"
+      cx="300"
+      cy="300"
+      r="5"
+      fill="#DBE8EB"
+      opacity="0"
+    />
+    <g id="layer-horizon" fill="#050e17">
+      <path d="M45 420L65 451L90 430L109 470L140 450L168 500L210 484L245 520L284 510L322 521L360 495L390 513L427 470L449 489L475 450L496 469L520 427L551 450V600H45Z" />
+    </g>
+  </g>
+  <g
+    fill="#a8bdcb"
+    font-family="IBM Plex Mono,monospace"
+    font-size="12"
+    text-anchor="middle"
+  >
+    <text x="300" y="27">
+      N
+    </text>
+    <text x="577" y="304">
+      E
+    </text>
+    <text x="300" y="583">
+      S
+    </text>
+    <text x="23" y="304">
+      W
+    </text>
+  </g>
+  <g stroke="#456580" stroke-width="1">
+    {Array.from({ length: 36 }, (_, i) => (
+      <path
+        d={`M300 35V${i % 3 === 0 ? 44 : 40}`}
+        transform={`rotate(${i * 10} 300 300)`}
+      />
+    ))}
+  </g>
+  <circle cx="300" cy="300" r="3" fill="#a8bdcb" />
+  <text
+    x="300"
+    y="322"
+    text-anchor="middle"
+    fill="#a8bdcb"
+    font-size="9"
+    font-family="IBM Plex Mono,monospace"
+  >
+    ZENITH
+  </text>
+  {events.map((e) => {
+    const p = project(e.azimuth, e.altitude);
+    return (
+      <g
+        class="sky-marker"
+        data-event={e.id}
+        role="button"
+        tabindex="0"
+        aria-label={`Select ${e.kind}`}
+        aria-pressed={e.id === 'meteor' ? 'true' : 'false'}
+      >
+        <circle
+          data-marker-target
+          cx={p.x}
+          cy={p.y}
+          r="52"
+          fill="transparent"
+        />
+        <circle
+          class="marker-ring"
+          cx={p.x}
+          cy={p.y}
+          r="15"
+          fill="#09152288"
+          stroke="#68D5BF"
+          stroke-width="1"
+        />
+        <circle cx={p.x} cy={p.y} r="3" fill="#68D5BF" />
+      </g>
+    );
+  })}
+</svg>
+<style>
+  svg {
+    display: block;
+    width: 100%;
+    max-height: 660px;
+    margin: auto;
+  }
+  .sky-marker {
+    cursor: pointer;
+    outline: none;
+  }
+  .sky-marker[aria-pressed='true'] .marker-ring {
+    stroke-width: 2;
+    fill: #68d5bf22;
+  }
+  .sky-marker:focus .marker-ring {
+    stroke: #fff;
+    stroke-width: 3;
+  }
+  svg :global([hidden]) {
+    display: none;
+  }
+</style>

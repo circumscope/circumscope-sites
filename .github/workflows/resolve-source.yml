@@ -1,0 +1,43 @@
+name: Resolve verified website source
+on:
+  workflow_call:
+    inputs:
+      site:
+        type: string
+        required: true
+      source_sha:
+        type: string
+        default: ''
+      automation_sha:
+        type: string
+        required: true
+    outputs:
+      source_sha:
+        value: ${{ jobs.resolve.outputs.source_sha }}
+      deploy:
+        value: ${{ jobs.resolve.outputs.deploy }}
+permissions:
+  contents: read
+  actions: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      source_sha: ${{ steps.resolve.outputs.source_sha }}
+      deploy: ${{ steps.resolve.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: circumscope/circumscope-sites
+          # The resolver script is part of the caller-reviewed workflow revision.
+          ref: ${{ inputs.automation_sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Select checked source and affected application
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: ${{ inputs.site }}
+          REQUESTED_SHA: ${{ inputs.source_sha }}
+        run: node scripts/resolve-source.mjs

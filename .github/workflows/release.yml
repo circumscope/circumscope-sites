@@ -1,0 +1,18 @@
+name: Verify and release websites
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+  inspire:
+    needs: checks
+    uses: ./.github/workflows/pages.yml
+    with:
+      site: inspire
+      source_sha: ${{ github.sha }}

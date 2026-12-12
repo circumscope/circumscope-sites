@@ -1,0 +1,37 @@
+name: Website checks
+on:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=moderate
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:links
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: astral-sh/setup-uv@ee84421186f31b8f46adca75ee262c41131dfcbd
+        with:
+          version: '0.13.14'
+      - run: uv run --with ansible-core==2.20.1 python -m unittest discover -s tests -p 'test_dns.py'
+      - run: uv run --with ansible-core==2.20.1 ansible-playbook -i localhost, infra/dns.yml --syntax-check
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: browser-evidence
+          path: test-results/
+          retention-days: 7

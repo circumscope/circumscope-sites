@@ -1,0 +1,211 @@
+---
+import Base from '@circumscope/ui/Base.astro';
+import symbol from '../../../../packages/ui/assets/circumscope-symbol.svg?url';
+---
+
+<Base
+  site="participate"
+  title="A little more wonder. Together."
+  description="Build a personal observatory, contribute to open-source software, and make careful observations of the world around you."
+>
+  <section class="community-hero">
+    <div>
+      <p class="section-label">An open invitation</p>
+      <h1>
+        A little more wonder.
+        <br />A lot we can discover
+        <br />
+        together.
+      </h1>
+      <p class="lede">
+        For the people who look up. Who notice the small things. Who ask one
+        more question.
+      </p>
+      <div class="actions">
+        <a class="button" href="/contribute/">
+          Find your contribution
+        </a>
+        <a
+          class="text-link"
+          href="https://github.com/circumscope/circumscope-sites"
+        >
+          Explore the source
+        </a>
+      </div>
+    </div>
+    <div class="community-visual" aria-hidden="true">
+      <div class="orbit o1"></div>
+      <div class="orbit o2"></div>
+      <div class="orbit o3"></div>
+      <img src={symbol} alt="" />
+      <span class="point p1"></span>
+      <span class="point p2"></span>
+      <span class="point p3"></span>
+    </div>
+  </section>
+  <section class="section rule">
+    <p class="section-label">Many ways to take part</p>
+    <h2>Curiosity is the prerequisite.</h2>
+    <div class="feature-list">
+      <article class="feature">
+        <span class="path-icon" aria-hidden="true">
+          ◎
+        </span>
+        <h3>Observe carefully.</h3>
+        <p>
+          A useful field note preserves context, evidence, and uncertainty.
+          Learn how to make an observation someone else can understand.
+        </p>
+        <a class="text-link" href="/citizen-science/">
+          Explore citizen science
+        </a>
+      </article>
+      <article class="feature">
+        <span class="path-icon" aria-hidden="true">
+          ⌖
+        </span>
+        <h3>Build an instrument.</h3>
+        <p>
+          Bring cameras, compute, and storage together with clear boundaries.
+          Start with a view of the sky and a question worth pursuing.
+        </p>
+        <a class="text-link" href="/hardware/">
+          Explore hardware builds
+        </a>
+      </article>
+      <article class="feature">
+        <span class="path-icon" aria-hidden="true">
+          ⟐
+        </span>
+        <h3>Make it better.</h3>
+        <p>
+          Improve an explanation. Test with a screen reader. Fix a bug. Help
+          make scientific curiosity more approachable.
+        </p>
+        <a class="text-link" href="/contribute/">
+          Read the contribution guide
+        </a>
+      </article>
+    </div>
+  </section>
+  <section class="section two-column rule">
+    <div>
+      <p class="section-label">Our approach</p>
+      <h2>
+        Evidence shared.
+        <br />
+        Questions welcomed.
+      </h2>
+    </div>
+    <div>
+      <p class="lede">A good community makes room for “I don’t know yet.”</p>
+      <p>
+        We value reproducible observations, clear explanations, accessible
+        tools, and a careful distinction between what was seen and what was
+        inferred.
+      </p>
+      <p>
+        This is an early project. The websites and simulated observatory are a
+        starting point, and GitHub issues and pull requests are where you can
+        participate today.
+      </p>
+    </div>
+  </section>
+  <section class="statement">
+    <h2>
+      Start with something
+      <br />
+      that made you curious.
+    </h2>
+    <p>
+      Try the demonstration, read the code, and tell us what would help you
+      understand your own corner of the world.
+    </p>
+    <a class="button" href="https://circumscope.app/">
+      Explore the observatory
+    </a>
+  </section>
+</Base>
+<style>
+  .community-hero {
+    padding: 6rem var(--gutter);
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    min-height: 720px;
+  }
+  .community-hero h1 {
+    font-size: clamp(2.8rem, 5.1vw, 5.4rem);
+    line-height: 1.1;
+  }
+  .community-visual {
+    aspect-ratio: 1;
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .community-visual img {
+    width: 70%;
+    z-index: 1;
+  }
+  .orbit {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--twilight);
+    border-radius: 50%;
+    opacity: 0.45;
+  }
+  .o2 {
+    inset: 10%;
+    transform: rotate(35deg) scaleX(0.65);
+  }
+  .o3 {
+    inset: 10%;
+    transform: rotate(-35deg) scaleX(0.65);
+  }
+  .point {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--discovery);
+    box-shadow: 0 0 0 7px #68d5bf12;
+  }
+  .p1 {
+    top: 5%;
+    left: 28%;
+  }
+  .p2 {
+    bottom: 21%;
+    left: 8%;
+  }
+  .p3 {
+    right: 8%;
+    top: 20%;
+  }
+  .path-icon {
+    display: block;
+    color: var(--discovery);
+    font-size: 2.2rem;
+    margin-bottom: 1.4rem;
+  }
+  @media (max-width: 900px) {
+    .community-hero {
+      gap: 1rem;
+      grid-template-columns: 1fr;
+    }
+    .community-visual {
+      max-width: 300px;
+      margin: auto;
+      width: 65%;
+    }
+    .community-hero {
+      padding-top: 3rem;
+      padding-bottom: 3rem;
+    }
+    .community-hero h1 {
+      font-size: clamp(2.5rem, 7vw, 4rem);
+    }
+  }
+</style>

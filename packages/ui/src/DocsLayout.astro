@@ -1,0 +1,141 @@
+---
+import Base from './Base.astro';
+import { developerPages, decisions } from '@circumscope/content/pages';
+const { title, description } = Astro.props as {
+  title: string;
+  description: string;
+};
+const links = [
+  { href: '/', title: 'Overview' },
+  ...developerPages.map((p) => ({
+    href: `/${p.slug}/`,
+    title:
+      p.slug === 'getting-started'
+        ? 'Getting started'
+        : p.slug[0].toUpperCase() + p.slug.slice(1),
+  })),
+];
+const searchIndex = [
+  ...developerPages,
+  ...decisions.map((p) => ({ ...p, slug: `decisions/${p.slug}` })),
+].flatMap((p) => [
+  { title: p.title, href: `/${p.slug}/`, text: p.intro },
+  ...p.sections.map((s) => ({
+    title: s.title,
+    href: `/${p.slug}/#${s.id}`,
+    text: s.html.replace(/<[^>]*>/g, ' '),
+  })),
+]);
+---
+
+<Base site="engineer" title={title} description={description}>
+  <details class="docs-mobile">
+    <summary>Documentation navigation</summary>
+    <nav aria-label="Documentation on mobile">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          aria-current={Astro.url.pathname === link.href ? 'page' : undefined}
+        >
+          {link.title}
+        </a>
+      ))}
+    </nav>
+  </details>
+  <div class="docs-shell">
+    <aside class="docs-nav">
+      <p class="mono">Developer field guide</p>
+      <nav aria-label="Documentation">
+        {links.map((link) => (
+          <a
+            href={link.href}
+            aria-current={Astro.url.pathname === link.href ? 'page' : undefined}
+          >
+            {link.title}
+          </a>
+        ))}
+      </nav>
+    </aside>
+    <div class="docs-content">
+      <div class="docs-search">
+        <label for="doc-search">Search the documentation</label>
+        <input
+          id="doc-search"
+          type="search"
+          placeholder="Try “projection” or “deployment”"
+          autocomplete="off"
+        />
+        <p id="search-status" aria-live="polite"></p>
+        <ul class="search-results" id="search-results"></ul>
+      </div>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+      <slot />
+    </div>
+  </div>
+  <script
+    type="application/json"
+    id="search-index"
+    set:html={JSON.stringify(searchIndex).replace(/</g, '\\u003c')}
+  />
+  <script>
+    const input = document.querySelector<HTMLInputElement>('#doc-search');
+    const index = JSON.parse(
+      document.querySelector('#search-index')?.textContent || '[]',
+    ) as { title: string; href: string; text: string }[];
+    const results = document.querySelector('#search-results');
+    const status = document.querySelector('#search-status');
+    input?.addEventListener('input', () => {
+      const query = input.value.trim().toLowerCase();
+      results?.replaceChildren();
+      if (!status) return;
+      if (!query) {
+        status.textContent = '';
+        return;
+      }
+      const matches = index
+        .filter((p) => (p.title + ' ' + p.text).toLowerCase().includes(query))
+        .slice(0, 8);
+      status.textContent = matches.length
+        ? `${matches.length} matching sections`
+        : 'No matching sections. Try “sky”, “demo”, or “deployment”.';
+      for (const match of matches) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = match.href;
+        a.textContent = match.title;
+        li.append(a);
+        results?.append(li);
+      }
+    });
+  </script>
+</Base>
+<style>
+  .docs-search {
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 1rem;
+  }
+  .docs-search label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .docs-search input {
+    width: 100%;
+    max-width: 420px;
+    min-height: 44px;
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    background: var(--surface);
+    padding: 0.6rem 0.8rem;
+  }
+  .docs-search p {
+    font-size: 0.8rem;
+    margin: 0.5rem 0;
+  }
+  .docs-search li {
+    margin: 0.4rem 0;
+  }
+</style>

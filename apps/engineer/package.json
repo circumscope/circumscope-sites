@@ -1,0 +1,16 @@
+{
+  "name": "@circumscope/engineer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4324",
+    "build": "astro build",
+    "check": "astro check",
+    "preview": "astro preview --host 127.0.0.1 --port 4324"
+  },
+  "dependencies": {
+    "@circumscope/ui": "0.1.0",
+    "@circumscope/content": "0.1.0"
+  }
+}

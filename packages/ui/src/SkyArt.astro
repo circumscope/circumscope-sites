@@ -1,0 +1,72 @@
+---
+interface Props {
+  id?: string;
+}
+const { id = 'sky' } = Astro.props;
+let seed = 4317;
+const random = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const stars = Array.from({ length: 420 }, () => ({
+  x: random() * 1400,
+  y: random() * 780,
+  r: random() * 0.95 + 0.22,
+  o: random() * 0.7 + 0.15,
+}));
+---
+
+<svg
+  class="sky-art"
+  viewBox="0 0 1400 850"
+  preserveAspectRatio="xMidYMid slice"
+  role="img"
+  aria-label="Illustrative night sky above a quiet wooded horizon"
+>
+  <defs>
+    <radialGradient id={`${id}-glow`} cx="67%" cy="42%" r="65%">
+      <stop stop-color="#244956" />
+      <stop offset=".65" stop-color="#102738" />
+      <stop offset="1" stop-color="#091522" />
+    </radialGradient>
+    <linearGradient id={`${id}-trail`}>
+      <stop stop-color="#68D5BF" stop-opacity="0" />
+      <stop offset="1" stop-color="#DBE8EB" />
+    </linearGradient>
+    <filter id={`${id}-blur`}>
+      <feGaussianBlur stdDeviation="30" />
+    </filter>
+  </defs>
+  <path fill={`url(#${id}-glow)`} d="M0 0H1400V850H0Z" />
+  <g opacity=".13" filter={`url(#${id}-blur)`}>
+    <path
+      d="M310 850 Q440 490 760 280 T1280 -150"
+      fill="none"
+      stroke="#a4bdca"
+      stroke-width="120"
+    />
+    <path
+      d="M450 800 Q570 480 790 260 T1250 -100"
+      fill="none"
+      stroke="#091522"
+      stroke-width="70"
+    />
+  </g>
+  {stars.map((s) => (
+    <circle cx={s.x} cy={s.y} r={s.r} opacity={s.o} fill="#DBE8EB" />
+  ))}
+  <g fill="none" stroke="#68D5BF" stroke-width=".6" opacity=".22">
+    <path d="M872 172L1020 220L1084 148L1161 212L1118 312L1020 220" />
+    <circle cx="1020" cy="220" r="31" stroke-dasharray="2 7" />
+  </g>
+  <path d="M740 420 L970 322" stroke={`url(#${id}-trail)`} stroke-width="1.5" />
+  <circle cx="970" cy="322" r="2.6" fill="#DBE8EB" />
+  <path
+    d="M0 746Q180 703 300 738T600 733T900 753T1200 725T1400 736V850H0Z"
+    fill="#07121c"
+  />
+  <path
+    d="M0 780L0 651L16 698L26 650L48 716L62 673L86 747L108 701L121 744L132 685L154 758L184 729L202 770L238 748L249 784H1140L1150 747L1163 769L1176 714L1192 759L1205 695L1227 764L1255 706L1271 756L1290 673L1312 753L1334 697L1351 728L1370 655L1386 718L1400 676V850H0Z"
+    fill="#050e17"
+  />
+</svg>

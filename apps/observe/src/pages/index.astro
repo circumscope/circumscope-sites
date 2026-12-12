@@ -1,0 +1,681 @@
+---
+import Base from '@circumscope/ui/Base.astro';
+import Sky from '../components/Sky.astro';
+import { events, formatTime, session } from '@circumscope/demo/session';
+const current = events[0];
+---
+
+<Base
+  site="observe"
+  title="Your observatory"
+  description="Explore an explicitly simulated all-sky session, revisit events, and ask a scripted Wonder demonstration about the evidence."
+  wide
+>
+  <div class="demo-banner">
+    <span>
+      <strong>Simulated observatory</strong> · Demo data
+    </span>
+    <a href="/about-the-demo/">What am I looking at?</a>
+  </div>
+  <div class="observatory">
+    <header class="observatory-heading">
+      <div>
+        <p class="section-label">A night worth noticing</p>
+        <h1>Your observatory.</h1>
+      </div>
+      <div class="session-label">
+        <span class="mono">{session.date}</span>
+        <span>{session.location}</span>
+        <span>{session.timezone}</span>
+      </div>
+    </header>
+    <p id="event-notice" class="notice" role="status" hidden></p>
+    <noscript>
+      <p class="notice">
+        The event descriptions below are available without JavaScript.
+        Interactive playback, sky controls, and Wonder need JavaScript enabled.
+      </p>
+    </noscript>
+    <div class="observatory-grid">
+      <div class="viewer-column">
+        <section class="viewer" aria-label="All-sky view">
+          <div class="viewer-top">
+            <span class="pill" id="playback-status">
+              Paused
+            </span>
+            <span class="mono">Illustrative projection</span>
+          </div>
+          <Sky />
+          <div class="viewer-bottom">
+            <span class="mono" id="sky-time">
+              {formatTime(current.time)} EST
+            </span>
+            <span>Full sky · Schematic orientation</span>
+          </div>
+        </section>
+        <fieldset class="overlay-controls">
+          <legend>Insight overlays</legend>
+          {[
+            ['horizon', 'Horizon', true],
+            ['grid', 'Coordinate grid', false],
+            ['constellations', 'Constellations', false],
+            ['tracks', 'Event tracks', true],
+          ].map(([id, label, checked]) => (
+            <label>
+              <input type="checkbox" data-layer={id} checked={!!checked} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
+        <section class="timeline" aria-labelledby="timeline-title">
+          <div class="timeline-heading">
+            <h2 id="timeline-title">Hindsight</h2>
+            <span>Revisit the simulated session</span>
+          </div>
+          <div class="playback">
+            <button
+              id="previous-event"
+              aria-label="Previous event"
+              title="Previous event"
+            >
+              ‹
+            </button>
+            <button id="play-pause" class="play-button">
+              Play
+            </button>
+            <button id="next-event" aria-label="Next event" title="Next event">
+              ›
+            </button>
+            <output id="time-output" class="mono">
+              {formatTime(current.time)}
+            </output>
+            <label class="speed-label">
+              Speed
+              <select id="speed" aria-label="Playback speed">
+                <option value="1">1×</option>
+                <option value="5">5×</option>
+                <option value="20">20×</option>
+              </select>
+            </label>
+          </div>
+          <label for="time-slider" class="sr-only">
+            Session time
+          </label>
+          <input
+            id="time-slider"
+            type="range"
+            min="0"
+            max="3600"
+            step="1"
+            value={current.time}
+            aria-valuetext={`${formatTime(current.time)} EST`}
+          />
+          <div class="timeline-ticks" aria-hidden="true">
+            <span>9:00 PM</span>
+            <span>9:30 PM</span>
+            <span>10:00 PM EST</span>
+          </div>
+          <div class="event-ticks" aria-hidden="true">
+            {events.map((e) => (
+              <span style={`left:${(e.time / 3600) * 100}%`}></span>
+            ))}
+          </div>
+        </section>
+        <section class="event-section" aria-labelledby="events-title">
+          <div class="timeline-heading">
+            <h2 id="events-title">Moments to explore</h2>
+            <span>4 authored examples</span>
+          </div>
+          <ol class="event-list">
+            {events.map((e) => (
+              <li>
+                <button
+                  data-event={e.id}
+                  aria-pressed={e.id === current.id ? 'true' : 'false'}
+                >
+                  <span class="event-dot" aria-hidden="true"></span>
+                  <span>
+                    <strong>{e.name}</strong>
+                    <small>{e.kind}</small>
+                  </span>
+                  <time class="mono">{formatTime(e.time)}</time>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+      <aside class="insight-column">
+        <section class="insight-panel" aria-labelledby="insight-title">
+          <p class="section-label">Insight</p>
+          <span class="tag" id="event-kind">
+            {current.kind}
+          </span>
+          <h2 id="insight-title">{current.name}</h2>
+          <p class="detail-time mono" id="detail-time">
+            {formatTime(current.time)} EST · Authored event
+          </p>
+          <div class="evidence">
+            <h3>Observation</h3>
+            <p id="observation">{current.observation}</p>
+            <h3>Interpretation</h3>
+            <p id="interpretation">{current.interpretation}</p>
+            <h3>Uncertainty</h3>
+            <p id="uncertainty">{current.uncertainty}</p>
+          </div>
+        </section>
+        <section class="wonder-panel" aria-labelledby="wonder-title">
+          <div class="wonder-heading">
+            <span class="wonder-symbol" aria-hidden="true">
+              ✳
+            </span>
+            <h2 id="wonder-title">Wonder</h2>
+          </div>
+          <p class="wonder-disclaimer">
+            Scripted demo · No AI service connected
+          </p>
+          <p>Start with a question about this moment.</p>
+          <div class="suggestions">
+            <button data-question="What happened?">What happened?</button>
+            <button data-question="How certain are you?">
+              How certain are you?
+            </button>
+            <button data-question="Is this real data?">
+              Is this real data?
+            </button>
+          </div>
+          <div
+            id="conversation"
+            role="log"
+            aria-label="Wonder conversation"
+            aria-live="polite"
+            aria-relevant="additions"
+          ></div>
+          <form id="wonder-form" novalidate>
+            <label for="wonder-input">Ask about the selected example</label>
+            <textarea
+              id="wonder-input"
+              rows="2"
+              maxlength="500"
+              placeholder="What would help us identify this?"
+              aria-describedby="wonder-hint"
+            ></textarea>
+            <p id="wonder-hint">Questions stay in your browser.</p>
+            <p id="wonder-error" role="alert" hidden></p>
+            <button type="submit" class="button">
+              Ask Wonder
+            </button>
+          </form>
+        </section>
+      </aside>
+    </div>
+    <details class="all-evidence">
+      <summary>Read all sample observations and limitations</summary>
+      {events.map((e) => (
+        <article>
+          <h2>{e.name}</h2>
+          <p>
+            <strong>Observation:</strong> {e.observation}
+          </p>
+          <p>
+            <strong>Interpretation:</strong> {e.interpretation}
+          </p>
+          <p>
+            <strong>Uncertainty:</strong> {e.uncertainty}
+          </p>
+        </article>
+      ))}
+    </details>
+  </div>
+  <script>
+    import '../scripts/observatory';
+  </script>
+</Base>
+<style>
+  .demo-banner {
+    padding: 0.7rem var(--gutter);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    background: #142d35;
+    border-bottom: 1px solid #315453;
+    font-size: 0.75rem;
+    color: #c4e4df;
+  }
+  .demo-banner a {
+    white-space: nowrap;
+  }
+  .observatory {
+    padding: 2rem var(--gutter) 4rem;
+    max-width: 1660px;
+    margin: auto;
+  }
+  .observatory-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .observatory-heading h1 {
+    font-size: 2.8rem;
+    margin: 0;
+  }
+  .observatory-heading .section-label {
+    margin-bottom: 0.8rem;
+  }
+  .session-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    text-align: right;
+    gap: 0.2rem;
+  }
+  .observatory-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .viewer {
+    background: #07121d;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    position: relative;
+    padding: 1rem;
+    overflow: hidden;
+  }
+  .viewer-top,
+  .viewer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.65rem;
+    color: var(--muted);
+    gap: 0.5rem;
+  }
+  .viewer-bottom {
+    padding: 0.5rem 0;
+  }
+  .viewer-top {
+    position: relative;
+    z-index: 1;
+  }
+  .overlay-controls {
+    border: 0;
+    margin: 1rem 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+  .overlay-controls legend {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .overlay-controls label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    font-size: 0.75rem;
+  }
+  .overlay-controls input {
+    accent-color: var(--discovery);
+    width: 16px;
+    height: 16px;
+  }
+  .timeline {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    padding: 1.3rem;
+    position: relative;
+  }
+  .timeline-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .timeline-heading h2 {
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .timeline-heading > span {
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .playback {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.1rem 0;
+  }
+  .playback button {
+    background: var(--midnight);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    min-width: 44px;
+    padding: 0.3rem 0.6rem;
+  }
+  .playback button.play-button {
+    color: var(--discovery);
+    min-width: 68px;
+    font-size: 0.8rem;
+  }
+  .playback output {
+    font-size: 0.75rem;
+    margin-left: 0.4rem;
+    white-space: nowrap;
+  }
+  .speed-label {
+    margin-left: auto;
+    font-size: 0.7rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .speed-label select {
+    background: var(--midnight);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 0.3rem;
+    min-height: 44px;
+  }
+  #time-slider {
+    width: 100%;
+    accent-color: var(--discovery);
+    height: 28px;
+    margin: 0;
+  }
+  .timeline-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+  .event-ticks {
+    position: relative;
+    height: 10px;
+    margin-top: 0.6rem;
+  }
+  .event-ticks span {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--discovery);
+    border-radius: 50%;
+  }
+  .event-section {
+    margin-top: 2rem;
+  }
+  .event-list {
+    padding: 0;
+    list-style: none;
+    margin: 1rem 0 0;
+  }
+  .event-list li + li {
+    border-top: 1px solid var(--line);
+  }
+  .event-list button {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: transparent;
+    border: 0;
+    width: 100%;
+    text-align: left;
+    padding: 1rem 0.75rem;
+    border-radius: 4px;
+  }
+  .event-list button[aria-pressed='true'] {
+    background: var(--surface);
+  }
+  .event-list strong {
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .event-list small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.7rem;
+  }
+  .event-list time {
+    margin-left: auto;
+    font-size: 0.65rem;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+  .event-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--twilight);
+  }
+  [aria-pressed='true'] .event-dot {
+    background: var(--discovery);
+  }
+  .insight-panel {
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .insight-panel .section-label {
+    margin-bottom: 1rem;
+  }
+  .insight-panel h2 {
+    font-size: 1.8rem;
+    margin: 1rem 0;
+  }
+  .detail-time {
+    font-size: 0.65rem;
+  }
+  .evidence {
+    border-top: 1px solid var(--line);
+    padding-top: 1.2rem;
+  }
+  .evidence h3 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    margin-bottom: 0.4rem;
+  }
+  .evidence p {
+    font-size: 0.82rem;
+    line-height: 1.75;
+    margin-bottom: 1.2rem;
+  }
+  .evidence p:last-child {
+    margin-bottom: 0;
+  }
+  .wonder-panel {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .wonder-heading {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+  }
+  .wonder-heading h2 {
+    font-size: 1.6rem;
+    margin: 0;
+  }
+  .wonder-symbol {
+    font-size: 1.7rem;
+    color: var(--discovery);
+  }
+  .wonder-panel p {
+    font-size: 0.8rem;
+  }
+  .wonder-panel .wonder-disclaimer {
+    font-size: 0.65rem;
+    color: var(--discovery);
+    margin: 0.5rem 0 1rem;
+  }
+  .suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+  .suggestions button {
+    border: 1px solid var(--line-strong);
+    border-radius: 5px;
+    background: transparent;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.7rem;
+    text-align: left;
+  }
+  .wonder-panel form {
+    display: flex;
+    flex-direction: column;
+  }
+  .wonder-panel label {
+    font-size: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .wonder-panel textarea {
+    font: inherit;
+    font-size: 0.8rem;
+    resize: vertical;
+    background: var(--midnight);
+    color: var(--starlight);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 0.8rem;
+    max-width: 100%;
+    min-height: 75px;
+  }
+  .wonder-panel #wonder-hint {
+    font-size: 0.65rem;
+    margin: 0.5rem 0 1rem;
+  }
+  .wonder-panel .button {
+    font-size: 0.8rem;
+  }
+  .wonder-panel :global(.answer) {
+    border-left: 2px solid var(--discovery);
+    padding: 0.7rem 1rem;
+    margin: 1rem 0;
+  }
+  .wonder-panel :global(.answer strong) {
+    font-size: 0.72rem;
+  }
+  .wonder-panel :global(.answer p) {
+    font-size: 0.8rem;
+    margin: 0.5rem 0 0;
+  }
+  .all-evidence {
+    margin-top: 3rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+  }
+  .all-evidence summary {
+    min-height: 44px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .all-evidence article {
+    margin-top: 2rem;
+    max-width: 70ch;
+  }
+  .all-evidence h2 {
+    font-size: 1.5rem;
+  }
+  @media (max-width: 1000px) {
+    .observatory-grid {
+      grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr);
+      gap: 1.25rem;
+    }
+    .playback {
+      flex-wrap: wrap;
+    }
+    .playback output {
+      margin-left: 0;
+    }
+    .speed-label {
+      margin-left: 0;
+    }
+  }
+  @media (max-width: 760px) {
+    .observatory-grid {
+      grid-template-columns: 1fr;
+    }
+    .observatory-heading {
+      align-items: start;
+      flex-direction: column;
+    }
+    .session-label {
+      text-align: left;
+    }
+    .observatory-heading h1 {
+      font-size: 2.4rem;
+    }
+    .demo-banner {
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .observatory {
+      padding-top: 1.5rem;
+    }
+    .viewer {
+      padding: 0.75rem;
+    }
+    .viewer-bottom {
+      font-size: 0.57rem;
+    }
+    .timeline {
+      padding: 1rem;
+    }
+    .timeline-heading > span {
+      font-size: 0.6rem;
+    }
+    .event-list button {
+      gap: 0.6rem;
+      padding: 1rem 0.4rem;
+    }
+    .event-list time {
+      font-size: 0.6rem;
+    }
+    .event-list strong {
+      font-size: 0.75rem;
+    }
+    .insight-panel,
+    .wonder-panel {
+      padding: 1.25rem;
+    }
+    .playback output {
+      font-size: 0.65rem;
+    }
+    .speed-label {
+      margin-left: auto;
+    }
+    .timeline-ticks {
+      font-size: 0.58rem;
+    }
+  }
+  @media (max-width: 360px) {
+    .speed-label {
+      width: 100%;
+      justify-content: end;
+    }
+    .viewer-bottom {
+      flex-direction: column;
+      align-items: start;
+    }
+    .event-list time {
+      white-space: normal;
+      text-align: right;
+    }
+  }
+</style>

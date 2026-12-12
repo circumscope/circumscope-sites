@@ -1,0 +1,40 @@
+---
+import Base from '@circumscope/ui/Base.astro';
+import Article from '@circumscope/ui/Article.astro';
+const page = {
+  slug: 'about-the-demo',
+  title: 'A demonstration, with the lights on.',
+  intro:
+    'Everything in this observatory session is authored. Here is what works, what is simulated, and what you should not infer from the picture.',
+  sections: [
+    {
+      id: 'session',
+      title: 'An imaginary hour under the sky',
+      html: '<p>The example session runs from 9:00 to 10:00 PM EST (UTC−05:00) on December 11, 2026, at an illustrative location of 40° N, 75° W. These coordinates do not identify a real Circumscope installation.</p><p>The star field, clouds, trails, event timestamps, and descriptions are synthetic. The scene is not a recording, an ephemeris, or a calibrated sky chart. The constellation lines are schematic guides, not identified constellations.</p>',
+    },
+    {
+      id: 'interaction',
+      title: 'Real interaction, simulated evidence',
+      html: '<p>The time slider, playback speeds, event selection, and overlay switches work locally. The viewer starts paused on the meteor example. Selecting an event pauses at its authored time. The observation, interpretation, and uncertainty panels explain the same selected event.</p><p>The full-sky view uses an illustrative azimuthal projection. No speed, brightness, distance, or confidence score is measured. See the <a href="https://circumscope.dev/science/">scientific foundations</a> for the coordinate convention and its limits.</p>',
+    },
+    {
+      id: 'wonder',
+      title: 'Wonder is a scripted conversation demo',
+      html: '<p>Wonder recognizes a small set of question topics and returns authored responses about the selected event. It is not connected to an AI model, the internet, a camera, or a scientific analysis service. Unsupported questions receive a clear explanation of those limits.</p><p>Question text stays in the browser and is discarded on reload. The interface keeps only the eight most recent answers during a visit. It does not collect personal information or request your location.</p>',
+    },
+    {
+      id: 'next',
+      title: 'What this demonstrates',
+      html: '<p>The goal is to make an observation easy to revisit and a question easy to ask, while keeping the evidence and uncertainty visible. Real capture, persistent recordings, validated analysis, forecasts, notifications, and a connected assistant remain separate future work.</p><p><a href="/">Return to the observatory</a> or <a href="https://github.com/circumscope/circumscope-sites">inspect the source</a>.</p>',
+    },
+  ],
+};
+---
+
+<Base
+  site="observe"
+  title="About the simulated observatory"
+  description={page.intro}
+>
+  <Article page={page} />
+</Base>

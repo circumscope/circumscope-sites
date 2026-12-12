@@ -1,0 +1,32 @@
+name: Publish website
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: 'Verified 40-character source commit; blank selects latest verified release'
+        type: string
+        required: false
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  source:
+    uses: circumscope/circumscope-sites/.github/workflows/resolve-source.yml@AUTOMATION_SHA
+    with:
+      site: SITE_NAME
+      source_sha: ${{ inputs.source_sha || '' }}
+      automation_sha: AUTOMATION_SHA
+  publish:
+    needs: source
+    if: needs.source.outputs.deploy == 'true'
+    uses: circumscope/circumscope-sites/.github/workflows/pages.yml@AUTOMATION_SHA
+    with:
+      site: SITE_NAME
+      source_sha: ${{ needs.source.outputs.source_sha }}

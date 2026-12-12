@@ -1,0 +1,386 @@
+---
+import Base from '@circumscope/ui/Base.astro';
+import SkyArt from '@circumscope/ui/SkyArt.astro';
+import anatomy from '../../../../packages/ui/assets/circumscope-anatomy.svg?url';
+---
+
+<Base
+  site="inspire"
+  title="Observe everything. Wonder about anything."
+  description="Your personal observatory for the world around you. Notice, remember, and understand a little more of your universe."
+>
+  <section class="hero">
+    <div class="hero-sky">
+      <SkyArt />
+    </div>
+    <div class="hero-copy">
+      <p class="section-label">Your backyard. Your universe.</p>
+      <h1>
+        Observe everything.
+        <br />
+        Wonder about anything.
+      </h1>
+      <p class="lede">
+        Extraordinary things happen in ordinary places.
+        <br class="desktop-break" /> Meet the personal observatory that helps
+        you notice.
+      </p>
+      <div class="actions">
+        <a class="button" href="https://circumscope.app/">
+          Explore the observatory <span aria-hidden="true">↗</span>
+        </a>
+        <a class="hero-link" href="#meet">
+          Meet Circumscope
+        </a>
+      </div>
+    </div>
+    <div class="discovery-annotation">
+      <span class="annotation-dot"></span>
+      <span>
+        A moment worth a second look.
+        <br />
+        <small>Illustrative sky · Explore the simulated session</small>
+      </span>
+    </div>
+    <div class="hero-bottom">
+      <span>A little more wonder in your world.</span>
+      <span class="mono">Look around. Look closer.</span>
+    </div>
+  </section>
+  <section class="section two-column" id="meet">
+    <div>
+      <p class="section-label">Augmented awareness</p>
+      <h2>
+        The world doesn’t stop
+        <br />
+        when you’re not looking.
+      </h2>
+    </div>
+    <div>
+      <p class="lede">
+        A brief flash. A familiar visitor. A change you almost missed.
+      </p>
+      <p>
+        Circumscope is an idea for a new kind of instrument: one that observes
+        your surroundings, preserves the moments, and helps you ask better
+        questions about them.
+      </p>
+      <p>
+        It extends what you notice, remember, and understand. Not from your
+        face. From your backyard.
+      </p>
+      <a class="text-link" href="/about/">
+        Discover the idea behind Circumscope
+      </a>
+    </div>
+  </section>
+  <section class="section rule">
+    <p class="section-label">An observatory with a memory</p>
+    <h2>
+      A moment becomes
+      <br />a question. Then a discovery.
+    </h2>
+    <div class="feature-list">
+      <article class="feature">
+        <p class="mono">Hindsight / Remember</p>
+        <h3>Go back to the moment.</h3>
+        <p>
+          The sky keeps moving. Your curiosity doesn’t have to keep up. Explore
+          a simulated night and revisit what caught your attention.
+        </p>
+        <a class="text-link" href="https://circumscope.app/?event=meteor">
+          Revisit a discovery
+        </a>
+      </article>
+      <article class="feature">
+        <p class="mono">Insight / Understand</p>
+        <h3>Follow the evidence.</h3>
+        <p>
+          What did we observe? What might explain it? Where are we uncertain?
+          Keep the question connected to what you can actually see.
+        </p>
+        <a class="text-link" href="https://circumscope.app/?event=unknown">
+          Explore an open question
+        </a>
+      </article>
+      <article class="feature">
+        <p class="mono">Foresight / Anticipate</p>
+        <h3>Know what to look for.</h3>
+        <p>
+          A future direction: use reliable predictions to help you meet the next
+          interesting moment. Forecasting is not part of this initial demo.
+        </p>
+        <a class="text-link" href="https://circumscope.dev/architecture/">
+          See the direction
+        </a>
+      </article>
+    </div>
+  </section>
+  <section class="event-story">
+    <div class="event-orbit" aria-hidden="true">
+      <div></div>
+      <span></span>
+    </div>
+    <div>
+      <p class="section-label">One sky. So many questions.</p>
+      <h2>
+        “What was that?”
+        <br />
+        is a wonderful place
+        <br />
+        to start.
+      </h2>
+      <p>
+        Step into a simulated observatory. Follow a meteor’s path, turn on the
+        coordinate grid, or ask Wonder how to tell a satellite from a fleeting
+        streak.
+      </p>
+      <span class="tag">Simulated session · Scripted Wonder demonstration</span>
+      <div class="actions">
+        <a class="button" href="https://circumscope.app/?event=meteor">
+          Take a closer look
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="section two-column">
+    <img
+      src={anatomy}
+      alt="The Circumscope mark: a celestial sphere, local horizon, central observer, and a teal discovery linked by a line of sight."
+      loading="lazy"
+      width="640"
+      height="360"
+    />
+    <div>
+      <p class="section-label">Centered on you</p>
+      <h2>
+        Not another globe.
+        <br />
+        Your observable world.
+      </h2>
+      <p>
+        The point in the middle is your observatory. The teal point is a
+        discovery. The line between them is a question worth asking.
+      </p>
+      <p>Start with the sky. Leave room for everything else.</p>
+    </div>
+  </section>
+  <section class="statement">
+    <p class="section-label" style="justify-content:center">
+      Built for curiosity. Built in the open.
+    </p>
+    <h2>
+      There’s more to discover
+      <br />
+      when we look together.
+    </h2>
+    <p>Bring your questions, your observations, or your engineering skills.</p>
+    <div class="actions" style="justify-content:center">
+      <a class="button" href="https://circumscope.org/">
+        Find your way to contribute
+      </a>
+      <a class="button secondary" href="https://circumscope.dev/">
+        Explore the engineering
+      </a>
+    </div>
+  </section>
+</Base>
+<style>
+  .hero {
+    position: relative;
+    min-height: 760px;
+    height: calc(100svh - 90px);
+    max-height: 1050px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .hero-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .hero-sky:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      #091522d9 0%,
+      #09152255 50%,
+      transparent 80%
+    );
+  }
+  .hero-sky :global(svg) {
+    height: 100%;
+    width: 100%;
+    display: block;
+  }
+  .hero-copy {
+    padding: 2rem var(--gutter) 6rem;
+    position: relative;
+    max-width: 1200px;
+  }
+  .hero h1 {
+    font-size: clamp(2.8rem, 5.8vw, 6rem);
+    letter-spacing: -0.065em;
+    line-height: 1.09;
+    margin-bottom: 2rem;
+  }
+  .hero .lede {
+    font-size: 1.12rem;
+    margin-bottom: 2rem;
+    color: #c6d6df;
+  }
+  .hero-link {
+    font-size: 0.9rem;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0.5rem;
+  }
+  .hero-bottom {
+    position: absolute;
+    bottom: 2rem;
+    left: var(--gutter);
+    right: var(--gutter);
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  .discovery-annotation {
+    position: absolute;
+    right: 7%;
+    bottom: 22%;
+    display: flex;
+    gap: 0.8rem;
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+  .discovery-annotation small {
+    color: var(--muted);
+    font-size: 0.65rem;
+  }
+  .annotation-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--discovery);
+    margin-top: 0.4rem;
+    box-shadow: 0 0 0 8px #68d5bf12;
+  }
+  .event-story {
+    margin: 0 var(--gutter);
+    border-block: 1px solid var(--line);
+    padding: 6rem 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  .event-story p {
+    max-width: 48ch;
+  }
+  .event-story .actions {
+    margin-top: 2rem;
+  }
+  .event-orbit {
+    aspect-ratio: 1;
+    position: relative;
+    border: 1px solid #45658070;
+    border-radius: 50%;
+    background: radial-gradient(circle at 65% 33%, #1d475044, transparent 50%);
+  }
+  .event-orbit:before,
+  .event-orbit:after {
+    content: '';
+    position: absolute;
+    inset: 15%;
+    border: 1px solid #45658060;
+    border-radius: 50%;
+  }
+  .event-orbit:after {
+    inset: 30%;
+  }
+  .event-orbit div {
+    position: absolute;
+    width: 70%;
+    height: 1px;
+    left: 12%;
+    top: 52%;
+    background: linear-gradient(90deg, transparent, #68d5bf);
+    transform: rotate(-35deg);
+  }
+  .event-orbit span {
+    position: absolute;
+    left: 75%;
+    top: 31%;
+    height: 9px;
+    width: 9px;
+    background: var(--discovery);
+    border-radius: 50%;
+    box-shadow: 0 0 30px 7px #68d5bf50;
+  }
+  .event-orbit {
+    background-image:
+      radial-gradient(circle at 20% 30%, #dbe8eb 1px, transparent 2px),
+      radial-gradient(circle at 70% 70%, #dbe8eb 1px, transparent 2px),
+      radial-gradient(circle at 45% 20%, #dbe8eb 1px, transparent 2px);
+  }
+  @media (max-width: 900px) {
+    .discovery-annotation {
+      bottom: 14%;
+    }
+    .event-story {
+      gap: 2rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 6.5vw, 5rem);
+    }
+  }
+  @media (max-width: 640px) {
+    .hero {
+      min-height: 760px;
+      height: calc(100svh - 76px);
+    }
+    .hero-copy {
+      padding-bottom: 9rem;
+    }
+    .hero h1 {
+      font-size: clamp(2.65rem, 10.5vw, 4rem);
+    }
+    .hero .lede {
+      font-size: 1rem;
+    }
+    .hero-sky {
+      left: -55%;
+      right: -45%;
+    }
+    .hero-bottom {
+      display: block;
+      font-size: 0.7rem;
+    }
+    .hero-bottom .mono {
+      display: block;
+      margin-top: 0.4rem;
+    }
+    .discovery-annotation {
+      left: var(--gutter);
+      right: auto;
+      bottom: 15%;
+    }
+    .event-story {
+      grid-template-columns: 1fr;
+      padding: 3rem 0;
+    }
+    .event-orbit {
+      max-width: 360px;
+      width: 80%;
+      margin: 0 auto;
+    }
+    .desktop-break {
+      display: none;
+    }
+  }
+</style>
