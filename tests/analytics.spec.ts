@@ -24,7 +24,13 @@ async function interceptAnalytics(
       await beforeTagLoad;
       await route.fulfill({
         contentType: 'text/javascript',
-        body: 'window.mockGoogleTagLoaded = true;',
+        body: `
+          window.mockGoogleTagStartedDisabled = window[${JSON.stringify(disabledFlag)}] === true;
+          window.mockGoogleTagLoaded = true;
+          window.setTimeout(() => {
+            window.mockGoogleTagStartupDisabled = window[${JSON.stringify(disabledFlag)}] === true;
+          }, 0);
+        `,
       });
     },
   );
@@ -85,6 +91,14 @@ test('Analytics waits for consent and sends a sanitized page view', async ({
   expect(requests).toEqual([
     `https://www.googletagmanager.com/gtag/js?id=${measurementId}`,
   ]);
+  expect(
+    await page.evaluate(() =>
+      Reflect.get(window, 'mockGoogleTagStartedDisabled'),
+    ),
+  ).toBe(true);
+  expect(
+    await page.evaluate((flag) => Reflect.get(window, flag), disabledFlag),
+  ).toBe(false);
 
   const alsoOpen = await context.newPage();
   await alsoOpen.goto(observatory);
