@@ -1,7 +1,7 @@
 {
   "account": 180391,
   "active": true,
-  "web_dns_enabled": false,
+  "web_dns_enabled": true,
   "domains": [
     {
       "domain": "circumscope.com",
@@ -28,7 +28,10 @@
       "challenge": "055520e668d2f06329c0b42e51c2e9"
     }
   ],
-  "pages": { "build_type": "workflow", "https_enforced": true },
+  "pages": {
+    "build_type": "workflow",
+    "https_enforced": true
+  },
   "ipv4": [
     "185.199.108.153",
     "185.199.109.153",
