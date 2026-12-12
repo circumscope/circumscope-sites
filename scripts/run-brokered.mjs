@@ -44,7 +44,7 @@ if (
   throw new Error('Expected a broker HTTPS origin.');
 }
 
-async function request(url, label, options = {}) {
+async function request(url, label, options = {}, expectedStatus) {
   let response;
   try {
     response = await fetch(url, {
@@ -54,6 +54,15 @@ async function request(url, label, options = {}) {
     });
   } catch {
     throw new Error(`${label} is unreachable.`);
+  }
+  if (expectedStatus !== undefined) {
+    await response.body?.cancel();
+    if (response.status !== expectedStatus) {
+      throw new Error(
+        `${label} returned HTTP ${response.status}, expected ${expectedStatus}.`,
+      );
+    }
+    return;
   }
   if (!response.ok)
     throw new Error(`${label} returned HTTP ${response.status}.`);
@@ -81,6 +90,21 @@ if (!auth?.client_token)
   throw new Error('OpenBao did not return a session token.');
 const headers = { 'X-Vault-Token': auth.client_token };
 try {
+  const siblingRepo =
+    repo === 'circumscope-app' ? 'circumscope-dev' : 'circumscope-app';
+  const deniedPaths = [
+    '/v1/github-circumscope/token',
+    `/v1/github-circumscope/token/circumscope-${task}-${siblingRepo}`,
+  ];
+  for (const path of deniedPaths) {
+    await request(
+      new URL(path, broker),
+      'OpenBao access check',
+      { headers },
+      403,
+    );
+  }
+  console.log(`${repo}: broker denied generic and sibling token requests.`);
   const { data } = await request(
     new URL(`/v1/github-circumscope/token/${role}`, broker),
     'OpenBao token broker',
