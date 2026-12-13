@@ -139,7 +139,9 @@ function initializePreferences() {
     } else {
       Reflect.set(analyticsWindow, disabledKey, true);
       for (const name of ['_ga', `_ga_${measurementId.slice(2)}`]) {
-        document.cookie = `${name}=; Max-Age=0; Path=/`;
+        const expired = `${name}=; Max-Age=0; Path=/`;
+        document.cookie = expired;
+        document.cookie = `${expired}; Domain=${window.location.hostname}`;
       }
     }
     render();

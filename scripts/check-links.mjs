@@ -22,7 +22,11 @@ async function walk(dir) {
 }
 for (const [domain, site] of Object.entries(domains)) {
   const root = path.resolve(`apps/${site}/dist`);
-  for (const file of (await walk(root)).filter((f) => f.endsWith('.html'))) {
+  for (const file of await walk(root)) {
+    if (path.basename(file).toLowerCase() === 'agents.md') {
+      failures.push(`${site}/${path.relative(root, file)}: repository guidance in site output`);
+    }
+    if (!file.endsWith('.html')) continue;
     const html = await readFile(file, 'utf8');
     const relative = path.relative(root, file).replace(/index.html$/, '');
     for (const match of html.matchAll(/(?:href|src)="([^"<>]+)"/g)) {
