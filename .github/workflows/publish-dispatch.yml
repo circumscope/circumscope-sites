@@ -13,7 +13,7 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
-       (vars.CIRCUMSCOPE_DISPATCH_ENABLED == 'true' &&
+       ((vars.CIRCUMSCOPE_DISPATCH_ENABLED || 'true') == 'true' &&
         github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
