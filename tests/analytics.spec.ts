@@ -154,6 +154,54 @@ test('Analytics waits for consent and sends a sanitized page view', async ({
   expect(requests).toHaveLength(afterDecline);
 });
 
+test('revocation removes domain-scoped Analytics cookies', async ({
+  context,
+  page,
+}) => {
+  const origin = 'https://observatory.example';
+  const requests = await interceptAnalytics(context);
+  await page.route(`${origin}/**`, async (route) => {
+    const { pathname, search } = new URL(route.request().url());
+    const response = await route.fetch({
+      url: `${observatory}${pathname}${search}`,
+    });
+    await route.fulfill({ response });
+  });
+  await page.goto(origin);
+
+  const banner = page.getByRole('region', { name: 'Analytics preferences' });
+  const settings = page.getByRole('button', { name: 'Analytics preferences' });
+  await banner.getByRole('button', { name: 'Allow', exact: true }).click();
+  await expect
+    .poll(async () => (await googleCommands(page)).at(-1)?.slice(0, 2))
+    .toEqual(['event', 'page_view']);
+
+  const cookieNames = ['_ga', `_ga_${measurementId.slice(2)}`, 'unrelated'];
+  await context.addCookies(
+    cookieNames.map((name) => ({
+      name,
+      value: 'test',
+      domain: '.observatory.example',
+      path: '/',
+    })),
+  );
+  expect(
+    (await context.cookies(origin)).map(({ name }) => name).sort(),
+  ).toEqual(cookieNames);
+
+  await settings.click();
+  await banner.getByRole('button', { name: 'Decline', exact: true }).click();
+  expect((await context.cookies(origin)).map(({ name }) => name)).toEqual([
+    'unrelated',
+  ]);
+
+  await page.reload();
+  await settings.click();
+  await expect(banner.getByText('Analytics is off.')).toBeVisible();
+  expect(await googleCommands(page)).toEqual([]);
+  expect(requests).toHaveLength(1);
+});
+
 test('revocation prevents a page view while the tag is loading', async ({
   context,
   page,
