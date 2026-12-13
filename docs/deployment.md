@@ -43,10 +43,11 @@ prevents an old dispatch from deploying an older release. CI enables a publisher
 the `disabled_inactivity` state. A publisher in the `disabled_manually` state stays
 paused. The publisher deploys with its own `GITHUB_TOKEN`.
 
-Set `CIRCUMSCOPE_DISPATCH_ENABLED` to `true` through the approved infrastructure CI
-after all three publishers accept App dispatches. The dispatcher then runs after a
-successful source release on `main`. Verify fresh source revisions on all affected
-sites and a no-change Pages reconciliation. Then remove the schedules through review.
+The dispatcher runs automatically after a successful source release on `main`.
+The existing `CIRCUMSCOPE_DISPATCH_ENABLED` override can pause automatic dispatch
+when set to `false` through approved infrastructure CI. Keep publisher schedules
+until the live test confirms that automatic dispatch publishes the verified source
+revision on all affected sites. Remove schedules through a separate review.
 Do the inactivity and operator pause tests on a test workflow before removing the
 schedules. Do not disable a production publisher to simulate inactivity.
 
