@@ -1,8 +1,6 @@
 name: Publish website
 run-name: ${{ inputs.release_run_id && format('Automatic release {0}', inputs.release_run_id) || 'Publish website' }}
 on:
-  schedule:
-    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
     inputs:
       source_sha:

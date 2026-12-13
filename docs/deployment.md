@@ -9,18 +9,17 @@ GitHub Pages addresses, ownership TXT challenges, and intended HTTPS settings.
 
 1. `release.yml` on source `main` runs type checks, unit tests, all production builds,
    the link audit, and Chromium/axe checks. It then deploys Inspire.
-2. Each thin publisher runs `publish.yml` on a 15-minute schedule and on manual
-   workflow dispatch. It resolves a successful source release on `main`, verifies
-   source ancestry, and builds only its selected app. GitHub may delay schedules;
-   public repositories can have schedules disabled after 60 days without activity.
-   The long-term operating decision is tracked in [issue #2](https://github.com/circumscope/circumscope-sites/issues/2).
+2. A successful source release starts the dispatcher. The GitHub App starts
+   `publish.yml` for each affected publisher. Each publisher verifies the release
+   and source ancestry, then deploys its selected app. Manual dispatch also
+   remains available. See [issue #2](https://github.com/circumscope/circumscope-sites/issues/2).
 3. Application-only changes affect that application. Shared-source changes affect
    all publishers. Each artifact includes `source-revision.txt` and license notices.
 4. A manually supplied `source_sha` must be a complete 40-character commit with a
    successful source release. This provides immediate deployment and rollback.
    A successful manual rollback remains until a newer source release is verified.
-   Longer freezes require disabling the scheduled workflow in the publisher's
-   reviewed configuration. The default blank input selects the latest verified release.
+   To make the freeze longer, pause the publisher through reviewed infrastructure CI.
+   A blank manual input selects the latest verified release.
 
 The source repository uses its own `GITHUB_TOKEN`; each publisher uses its own token.
 Publishers pin both reusable workflows and the resolver script to the same automation
@@ -28,13 +27,12 @@ revision. Review and update those pins in the three publishing repositories when
 deployment logic changes. Application source revisions advance independently of the
 automation pin.
 
-### App-based publishing rollout
+### Publisher dispatch
 
-Keep the scheduled publisher workflows until the App passes the deployment checks.
-First, update the publisher workflows from `infra/publish.yml.template` with their
-approved automation revision. They accept a release run ID from source CI and validate
-the source workflow, branch, result, and commit. The manual `source_sha` input still
-selects a verified commit for rollback.
+Render publisher workflows from `infra/publish.yml.template` with the approved
+automation revision. Publishers accept a release run ID from source CI and verify
+the source workflow, branch, result, and commit. Use the manual `source_sha` input
+to select a verified commit for rollback.
 
 Run **Dispatch verified website publishers** on source `main` to retry the latest
 verified release. Source CI selects affected sites. Each publisher repeats the
@@ -43,13 +41,11 @@ prevents an old dispatch from deploying an older release. CI enables a publisher
 the `disabled_inactivity` state. A publisher in the `disabled_manually` state stays
 paused. The publisher deploys with its own `GITHUB_TOKEN`.
 
-The dispatcher runs automatically after a successful source release on `main`.
-The existing `CIRCUMSCOPE_DISPATCH_ENABLED` override can pause automatic dispatch
-when set to `false` through approved infrastructure CI. Keep publisher schedules
-until the live test confirms that automatic dispatch publishes the verified source
-revision on all affected sites. Remove schedules through a separate review.
-Do the inactivity and operator pause tests on a test workflow before removing the
-schedules. Do not disable a production publisher to simulate inactivity.
+Set the existing `CIRCUMSCOPE_DISPATCH_ENABLED` override to `false` through approved
+infrastructure CI to pause automatic dispatch. Use a test workflow to exercise
+inactivity recovery and operator pauses. Confirm a successful source release starts
+the affected publishers and that each public site serves the expected source
+revision after a deployment workflow change.
 
 ## Initial bootstrap and recorded exceptions
 
@@ -174,10 +170,9 @@ The source release is independently versioned from each publisher. Launch artifa
 record their exact source commit in source-revision.txt; the thin publishers initially
 pin automation to 10e937dd0f660bd3c70d9dd3cdc1c2d1f87898f1.
 
-The scheduled release selector was also exercised read-only against real release
-histories for all three publishers. It selected the latest verified source revision.
-The initial deployments were manual CI dispatches; timer execution is subject to
-GitHub scheduling delays.
+The initial deployments used manual CI dispatch. During that rollout, a read-only
+test verified that the scheduled release selector chose the latest verified source
+revision for all three publishers.
 
 Final redirect verification passed for every domain: HTTP apex, HTTP www, and
 HTTPS www each returned 301 to the canonical HTTPS apex. Previously cached HTTP
