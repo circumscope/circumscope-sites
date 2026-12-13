@@ -54,4 +54,5 @@ jobs:
         env:
           PUBLISHER_REPO: ${{ matrix.repo }}
           RELEASE_RUN_ID: ${{ needs.select.outputs.release_run_id }}
+          QUIET_PERIOD_CI_TEST: ${{ matrix.repo == 'circumscope-dev' && github.event_name == 'workflow_run' }}
         run: node scripts/run-brokered.mjs dispatch
