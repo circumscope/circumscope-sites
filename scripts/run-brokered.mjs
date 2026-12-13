@@ -42,15 +42,23 @@ try {
 }
 const broker = brokerOrigin(tailscaleStatus);
 
-async function request(url, label, options = {}, expectedStatus) {
+async function request(
+  url,
+  label,
+  { timeout = 15_000, ...options } = {},
+  expectedStatus,
+) {
   let response;
   try {
     response = await fetch(url, {
       ...options,
       redirect: 'error',
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(timeout),
     });
-  } catch {
+  } catch (error) {
+    if (error.name === 'TimeoutError') {
+      throw new Error(`${label} timed out after ${timeout / 1_000} seconds.`);
+    }
     throw new Error(`${label} is unreachable.`);
   }
   if (expectedStatus !== undefined) {
@@ -118,6 +126,7 @@ const { auth } = await request(
   new URL('/v1/auth/github-actions/login', broker),
   'OpenBao login',
   {
+    timeout: 45_000,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ role, jwt }),
