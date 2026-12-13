@@ -1,4 +1,5 @@
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { brokerOrigin } from './broker-origin.mjs';
 import { githubApi, requireInstallationRepository } from './github-api.mjs';
 import { dispatchPublisher } from './publisher-dispatch.mjs';
@@ -64,6 +65,45 @@ async function request(url, label, options = {}, expectedStatus) {
   if (!response.ok)
     throw new Error(`${label} returned HTTP ${response.status}.`);
   return response.status === 204 ? undefined : response.json();
+}
+
+const health = new URL('/v1/sys/health', broker);
+try {
+  await request(health, 'OpenBao listener', {}, 200);
+} catch (error) {
+  const run = promisify(execFile);
+  const results = await Promise.all(
+    [4, 6].map(async (family) => {
+      try {
+        const { stdout } = await run(
+          'curl',
+          [
+            `-${family}`,
+            '--noproxy',
+            '*',
+            '--silent',
+            '--max-time',
+            '7',
+            '--output',
+            '/dev/null',
+            '--write-out',
+            '%{http_code}',
+            health.href,
+          ],
+          { timeout: 8_000 },
+        );
+        return /^\d{3}$/.test(stdout) ? `HTTP ${stdout}` : 'no HTTP status';
+      } catch (failure) {
+        return Number.isInteger(failure.code)
+          ? `curl exit ${failure.code}`
+          : 'probe unavailable';
+      }
+    }),
+  );
+  console.error(
+    `OpenBao direct HTTPS: IPv4 ${results[0]}, IPv6 ${results[1]}.`,
+  );
+  throw error;
 }
 
 const role = `circumscope-${task}-${repo}`;
