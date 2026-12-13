@@ -9,4 +9,10 @@ runs:
         oauth-client-id: 'TBecK2XCvq11CNTRL-kmjZUju1qd11CNTRL'
         audience: 'api.tailscale.com/TBecK2XCvq11CNTRL-kmjZUju1qd11CNTRL'
         tags: tag:circumscope-ci
-        args: --accept-dns=true --accept-routes=false
+        args: --accept-dns=true
+    - name: Disable Tailscale subnet routes
+      shell: bash
+      run: |
+        # The pinned action adds --accept-routes to its login command.
+        sudo tailscale set --accept-routes=false
+        sudo tailscale debug prefs | jq -e '.RouteAll == false' >/dev/null
