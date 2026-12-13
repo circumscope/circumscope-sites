@@ -20,6 +20,7 @@ jobs:
       - uses: astral-sh/setup-uv@ee84421186f31b8f46adca75ee262c41131dfcbd
         with:
           version: '0.13.14'
+          cache-dependency-glob: .github/workflows/dns.yml
       - run: uv run --with ansible-core==2.20.1 python -m unittest discover -s tests -p 'test_dns.py'
       - run: uv run --with ansible-core==2.20.1 ansible-playbook -i localhost, infra/dns.yml --syntax-check
       - name: Reconcile approved records and activation
