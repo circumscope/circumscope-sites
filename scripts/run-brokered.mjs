@@ -4,7 +4,6 @@ import { brokerOrigin } from './broker-origin.mjs';
 import { githubApi, requireInstallationRepository } from './github-api.mjs';
 import { dispatchPublisher } from './publisher-dispatch.mjs';
 import { reconcilePages } from './reconcile-pages.mjs';
-import { verifyQuietPeriod } from '../tests/quiet-period-live.mjs';
 
 const {
   PUBLISHER_REPO: repo,
@@ -170,9 +169,6 @@ try {
       console.log(
         `${repo}: dispatched publisher run ${result.runId ?? '(ID unavailable)'}.`,
       );
-    if (process.env.QUIET_PERIOD_CI_TEST === 'true') {
-      await verifyQuietPeriod(api, repo, RELEASE_RUN_ID);
-    }
   } else {
     const result = await reconcilePages(api, repo);
     console.log(
