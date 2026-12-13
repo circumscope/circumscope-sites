@@ -8,15 +8,24 @@ concurrency:
   cancel-in-progress: false
 jobs:
   settings:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        repo:
+          [circumscope-sites, circumscope-app, circumscope-org, circumscope-dev]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - name: Reconcile declared domains and HTTPS
+      - name: Connect to the broker network
+        uses: ./.github/actions/broker-network
+      - name: Reconcile declared settings with a repository-scoped token
         env:
-          GH_TOKEN: ${{ secrets.PAGES_ADMIN_TOKEN }}
-        run: |
-          test -n "$GH_TOKEN" || { echo 'Future reconciliation requires an approved Pages + Administration CI identity. Initial setup used the explicitly approved one-time gh exception.'; exit 1; }
-          node scripts/reconcile-pages.mjs
+          PUBLISHER_REPO: ${{ matrix.repo }}
+        run: node scripts/run-brokered.mjs pages

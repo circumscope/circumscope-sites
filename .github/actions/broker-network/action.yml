@@ -1,0 +1,12 @@
+name: Connect to the Circumscope broker network
+description: Join Tailscale as the broker-only Circumscope workload
+runs:
+  using: composite
+  steps:
+    - name: Join the tailnet with GitHub OIDC
+      uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c
+      with:
+        oauth-client-id: 'TBecK2XCvq11CNTRL-kmjZUju1qd11CNTRL'
+        audience: 'api.tailscale.com/TBecK2XCvq11CNTRL-kmjZUju1qd11CNTRL'
+        tags: tag:circumscope-ci
+        args: --accept-dns=true --accept-routes=false

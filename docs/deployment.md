@@ -23,10 +23,32 @@ GitHub Pages addresses, ownership TXT challenges, and intended HTTPS settings.
    reviewed configuration. The default blank input selects the latest verified release.
 
 The source repository uses its own `GITHUB_TOKEN`; each publisher uses its own token.
-No cross-repository write credential is needed. Publishers pin both reusable workflows
-and the resolver script to the same automation revision. Review and update those pins
-in the three publishing repositories when deployment logic changes. Application source
-revisions advance independently of the automation pin.
+Publishers pin both reusable workflows and the resolver script to the same automation
+revision. Review and update those pins in the three publishing repositories when
+deployment logic changes. Application source revisions advance independently of the
+automation pin.
+
+### App-based publishing rollout
+
+Keep the scheduled publisher workflows until the App passes the deployment checks.
+First, update the publisher workflows from `infra/publish.yml.template` with their
+approved automation revision. They accept a release run ID from source CI and validate
+the source workflow, branch, result, and commit. The manual `source_sha` input still
+selects a verified commit for rollback.
+
+Run **Dispatch verified website publishers** on source `main` to retry the latest
+verified release. Source CI selects affected sites. Each publisher repeats the
+selection after earlier deploys finish. This preserves a recent manual rollback and
+prevents an old dispatch from deploying an older release. CI enables a publisher in
+the `disabled_inactivity` state. A publisher in the `disabled_manually` state stays
+paused. The publisher deploys with its own `GITHUB_TOKEN`.
+
+Set `CIRCUMSCOPE_DISPATCH_ENABLED` to `true` through the approved infrastructure CI
+after all three publishers accept App dispatches. The dispatcher then runs after a
+successful source release on `main`. Verify fresh source revisions on all affected
+sites and a no-change Pages reconciliation. Then remove the schedules through review.
+Do the inactivity and operator pause tests on a test workflow before removing the
+schedules. Do not disable a production publisher to simulate inactivity.
 
 ## Initial bootstrap and recorded exceptions
 
@@ -42,11 +64,25 @@ because scoped tokens require a paid plan upgrade. It is never included in artif
 or browser code. DNS activation was approved at $2/month for four zones, with the Solo
 query allowance and overage pricing. No plan upgrade was made.
 
-The initial Pages settings are declared in `infra/domains.json`. Future changes use
-`pages-settings.yml` with an approved `PAGES_ADMIN_TOKEN` (Pages and Administration
-write on these four repositories). That secret is intentionally not provisioned by
-borrowing a developer's broader authentication. Normal deployments do not need it.
-This future prerequisite is tracked in [issue #1](https://github.com/circumscope/circumscope-sites/issues/1).
+The initial Pages settings are declared in `infra/domains.json`. The approved App
+registration is in `infra/github-app-manifest.json`. Install the private App on only
+the four declared repositories. Keep its key in the approved broker.
+
+The source jobs use GitHub Actions OIDC to request installation tokens. Configure the
+broker so that each `circumscope-pages-<repo>` role can read only its Pages and
+Administration token, and each `circumscope-dispatch-<repo>` role can read only its
+Actions token. Scope each token to its one repository. Bind each role to the source
+repository ID, `refs/heads/main`, the exact workflow reference, and the audience
+`circumscope-openbao`. Use a service token with a TTL of five minutes. Revoke its
+leases when the job ends. Confirm that each role cannot read paths for other roles.
+
+The enrollment CI reports a non-secret Tailscale client ID and audience. Record
+both values in the reviewed `.github/actions/broker-network/action.yml` action.
+The runner uses them to join Tailscale with GitHub OIDC. It then uses the
+`openbao` MagicDNS name on the connected tailnet for HTTPS. The tailnet policy
+permits `tag:circumscope-ci` to connect only to the broker HTTPS endpoint. A
+broker connection and the seven token roles are prerequisites for live verification.
+See [issue #1](https://github.com/circumscope/circumscope-sites/issues/1).
 
 ## DNS ordering and preservation
 
