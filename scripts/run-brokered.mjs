@@ -41,6 +41,7 @@ try {
   throw new Error('Tailscale status is unavailable.');
 }
 const broker = brokerOrigin(tailscaleStatus);
+const brokerAuthTimeout = 45_000;
 
 async function request(
   url,
@@ -126,7 +127,7 @@ const { auth } = await request(
   new URL('/v1/auth/github-actions/login', broker),
   'OpenBao login',
   {
-    timeout: 45_000,
+    timeout: brokerAuthTimeout,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ role, jwt }),
@@ -154,7 +155,7 @@ try {
   const { data } = await request(
     new URL(`/v1/github-circumscope/token/${role}`, broker),
     'OpenBao token broker',
-    { headers },
+    { headers, timeout: brokerAuthTimeout },
   );
   if (!data?.token)
     throw new Error('The broker did not return an installation token.');
